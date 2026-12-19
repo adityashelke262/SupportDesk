@@ -1,8 +1,8 @@
 # Phase 7: Enhancement
 
 The application worked, but it looked plain and stopped at basic ticket handling. This phase gave it a new design
-and the tools a support team uses every day. It lives on the `enhancement` branch, so `main` still holds the simpler
-version from Phase 6.
+and the tools a support team uses every day. It was built on the `enhancement` branch and then merged; the simpler
+version from Phase 6 is commit `07bccb2`.
 
 No packages were added. Charts, the board and the themes are written with React and CSS.
 
