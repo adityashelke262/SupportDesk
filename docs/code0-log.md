@@ -10,6 +10,9 @@ with the code itself.
 **Suggestion for Phase 3:** ask Code0, "Can any role see or change a ticket it should not? Check
 ticketPolicy.js and ticketService.js." Test whatever it claims with curl or a new test before accepting it.
 
+**Suggestion for Phase 4:** pick one small component, such as `Pagination.jsx`, and ask Code0 to improve it or
+explain it line by line. Keep only the changes you understand, then run `npm test` in `frontend/`.
+
 ## Activity 1
 
 - **Date and phase:**

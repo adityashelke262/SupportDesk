@@ -1,28 +1,52 @@
-import { Headset } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
-import { navigationItems } from '../../utils/navigation.js';
+import { useAction } from '../../hooks/useAction.js';
+import { useAuth } from '../../hooks/useAuth.js';
+import { ROLE_LABELS } from '../../utils/constants.js';
+import { NAVIGATION } from '../../utils/navigation.js';
+import Avatar from '../common/Avatar.jsx';
+import Brand from './Brand.jsx';
 
-export default function Sidebar() {
+export default function Sidebar({ onNavigate }) {
+  const { user, logout } = useAuth();
+  const { run, error, isPending } = useAction(logout);
+
   return (
     <aside className="sidebar">
-      <div className="sidebar__brand">
-        <span className="sidebar__logo">
-          <Headset size={18} aria-hidden="true" />
-        </span>
-        <div>
-          <p className="sidebar__name">SupportDesk</p>
-          <p className="sidebar__tagline">Support Platform</p>
-        </div>
-      </div>
+      <Brand />
       <nav aria-label="Main">
         <p className="sidebar__heading">Navigation</p>
-        {navigationItems.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end className="sidebar__link">
+        {NAVIGATION[user.role].map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} end className="sidebar__link" onClick={onNavigate}>
             <Icon size={18} aria-hidden="true" />
             {label}
           </NavLink>
         ))}
       </nav>
+      <div className="sidebar__footer">
+        {error && (
+          <p className="field__error" role="alert">
+            {error.message}
+          </p>
+        )}
+        <div className="sidebar__user">
+          <Avatar name={user.name} />
+          <div className="sidebar__identity">
+            <p>{user.name}</p>
+            <p className="table__note">{ROLE_LABELS[user.role]}</p>
+          </div>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Log out"
+            title="Log out"
+            disabled={isPending}
+            onClick={() => run()}
+          >
+            <LogOut size={18} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
     </aside>
   );
 }

@@ -1,29 +1,45 @@
 import { useCallback, useEffect, useState } from 'react';
 
-const INITIAL = { data: null, error: null, isLoading: true };
-
-// Runs an async function on mount and tracks its loading, error and data states.
-// The function must be stable: define it outside the component or wrap it in useCallback.
+// Runs an async function and tracks its loading, error and data states.
+// It runs again whenever the function changes, so wrap functions with inputs in useCallback.
 export function useFetch(fetcher) {
-  const [state, setState] = useState(INITIAL);
   const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState(null);
+
+  // A result counts only if it belongs to the current request; otherwise we are still loading.
+  const isLoading = result?.fetcher !== fetcher || result.attempt !== attempt;
 
   useEffect(() => {
     // Ignore an answer that arrives after the component has moved on.
     let isCurrent = true;
+    const finish = (outcome) => {
+      if (isCurrent) setResult({ fetcher, attempt, data: null, error: null, ...outcome });
+    };
     fetcher().then(
-      (data) => isCurrent && setState({ data, error: null, isLoading: false }),
-      (error) => isCurrent && setState({ data: null, error, isLoading: false }),
+      (data) => finish({ data }),
+      (error) => finish({ error }),
     );
     return () => {
       isCurrent = false;
     };
   }, [fetcher, attempt]);
 
-  const refetch = useCallback(() => {
-    setState(INITIAL);
-    setAttempt((count) => count + 1);
+  const refetch = useCallback(() => setAttempt((count) => count + 1), []);
+
+  // Replaces the data without a request, for example with the reply to an update.
+  const setData = useCallback((next) => {
+    setResult((current) => ({
+      ...current,
+      error: null,
+      data: typeof next === 'function' ? next(current?.data) : next,
+    }));
   }, []);
 
-  return { ...state, refetch };
+  return {
+    data: isLoading ? null : result.data,
+    error: isLoading ? null : result.error,
+    isLoading,
+    refetch,
+    setData,
+  };
 }

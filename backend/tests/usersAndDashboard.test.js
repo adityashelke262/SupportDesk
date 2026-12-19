@@ -50,7 +50,7 @@ describe('dashboard', () => {
     expect(data.byStatus).toContainEqual({ value: 'Closed', count: 0 });
     expect(data.byPriority).toContainEqual({ value: 'High', count: 1 });
     expect(data.agentWorkload).toMatchObject([
-      { name: 'Priya', total: 2, open: 1, inProgress: 0, resolved: 1 },
+      { name: 'Priya', total: 2, open: 1, inProgress: 0, resolved: 1, closed: 0 },
       { name: 'Zane', total: 0 },
     ]);
   });

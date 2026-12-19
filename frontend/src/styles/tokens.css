@@ -21,6 +21,8 @@
   --color-danger-soft: #fde4e4;
   --color-info: #0b63b0;
   --color-info-soft: #dff0fe;
+  --color-neutral-soft: #f0f0f4;
+  --color-control-border: #8a8a99;
 
   /* Chart series, in order */
   --chart-1: #6d68f0;

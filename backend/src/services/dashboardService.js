@@ -78,6 +78,7 @@ function agentWorkload() {
         open: countStatus(TICKET_STATUS.OPEN),
         inProgress: countStatus(TICKET_STATUS.IN_PROGRESS),
         resolved: countStatus(TICKET_STATUS.RESOLVED),
+        closed: countStatus(TICKET_STATUS.CLOSED),
       },
     },
     { $sort: { name: 1 } },

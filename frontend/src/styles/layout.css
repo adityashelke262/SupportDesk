@@ -30,14 +30,14 @@
   border-right: 1px solid var(--color-border);
 }
 
-.sidebar__brand {
+.brand {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 8px 28px;
 }
 
-.sidebar__logo {
+.brand__logo {
   display: grid;
   place-items: center;
   width: 34px;
@@ -47,13 +47,13 @@
   color: #fff;
 }
 
-.sidebar__name {
+.brand__name {
   font-family: var(--font-heading);
   font-weight: 600;
   line-height: 1.2;
 }
 
-.sidebar__tagline,
+.brand__tagline,
 .sidebar__heading {
   color: var(--color-text-muted);
   font-size: 0.8125rem;
@@ -81,7 +81,26 @@
   font-weight: 500;
 }
 
-.layout--collapsed .sidebar {
+.sidebar__footer {
+  margin-top: auto;
+  padding: 12px 8px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.sidebar__user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar__identity {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.layout--toggled .sidebar {
   display: none;
 }
 
@@ -117,7 +136,7 @@
   background: var(--color-primary-soft);
 }
 
-/* On small screens the sidebar becomes a drawer, and "collapsed" means open. */
+/* On small screens the sidebar becomes a drawer, and "toggled" means open. */
 @media (max-width: 860px) {
   .sidebar {
     position: fixed;
@@ -126,11 +145,11 @@
     box-shadow: var(--shadow-drawer);
   }
 
-  .layout--collapsed .sidebar {
+  .layout--toggled .sidebar {
     display: flex;
   }
 
-  .layout--collapsed .layout__backdrop {
+  .layout--toggled .layout__backdrop {
     position: fixed;
     inset: 0;
     z-index: 20;

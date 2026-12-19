@@ -7,6 +7,7 @@ Read these in order to understand how the project was built and why.
 | [Phase 1: Planning](phase-1-planning.md) | Architecture, data relationships, business rules, security decisions |
 | [Phase 2: Setup](phase-2-setup.md) | Every file created, how a request travels, models, seeding, tests |
 | [Phase 3: Backend API](phase-3-backend.md) | Every endpoint, login, permissions, status rules, API tests |
+| [Phase 4: Frontend](phase-4-frontend.md) | Pages for each role, login state, hooks, forms, frontend tests |
 | [Code0 activity log](code0-log.md) | Your own record of using Code0, needed for the submission |
 
 A document is added at the end of each phase.
@@ -16,6 +17,6 @@ A document is added at the end of each phase.
 | 1 | Planning | Done |
 | 2 | Setup, models, seed data, interface shell | Done |
 | 3 | Authentication, tickets, comments, assignment, user and dashboard APIs | Done |
-| 4 | Pages for all three roles | Next |
-| 5 | Dashboards, search, filters, more tests | Planned |
+| 4 | Pages for all three roles | Done |
+| 5 | Dashboard charts, search, filters, more tests | Next |
 | 6 | Integration testing, security review, final README | Planned |

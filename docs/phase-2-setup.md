@@ -8,6 +8,9 @@
 
 Login, ticket endpoints and role pages come in Phases 3 and 4.
 
+> **Changed in Phase 4:** the status page (`SystemStatus.jsx`), `healthService.js` and `App.test.jsx` were
+> replaced by the real dashboards and tests. Below is how the project looked at the end of Phase 2.
+
 ## Follow one request
 
 Opening `http://localhost:5173` touches every layer. Read the files in this order:

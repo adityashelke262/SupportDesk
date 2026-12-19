@@ -7,7 +7,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // The browser sees one origin, so the login cookie works without cross-site settings.
-    proxy: { '/api': 'http://localhost:5001' },
+    proxy: { '/api': process.env.API_URL ?? 'http://localhost:5001' },
   },
   test: {
     environment: 'jsdom',

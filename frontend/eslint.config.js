@@ -18,4 +18,5 @@ export default [
     rules: { 'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z]', argsIgnorePattern: '^[A-Z_]' }] },
   },
   { files: ['**/*.test.{js,jsx}'], languageOptions: { globals: globals.vitest } },
+  { files: ['vite.config.js'], languageOptions: { globals: globals.node } },
 ];
