@@ -43,6 +43,6 @@ export async function listComments(ticketId) {
   return comments;
 }
 
-export async function addComment(ticketId, message) {
-  return (await apiClient.post(`/tickets/${ticketId}/comments`, { message })).data;
+export async function addComment(ticketId, { message, isInternal }) {
+  return (await apiClient.post(`/tickets/${ticketId}/comments`, { message, isInternal })).data;
 }

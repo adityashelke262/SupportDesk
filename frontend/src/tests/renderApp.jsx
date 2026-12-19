@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App.jsx';
 import AuthProvider from '../context/AuthProvider.jsx';
+import ThemeProvider from '../context/ThemeProvider.jsx';
 
 export const customer = { _id: 'c1', name: 'Olivia Reyes', role: 'customer' };
 export const agent = { _id: 'a1', name: 'Priya Nair', role: 'agent' };
@@ -28,10 +29,12 @@ export const makeTicket = (changes) => ({
 // Renders the real app with its routes. Tests replace only the service functions.
 export function renderApp(path = '/') {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </MemoryRouter>,
+    <ThemeProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </MemoryRouter>
+    </ThemeProvider>,
   );
 }

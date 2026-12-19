@@ -29,6 +29,7 @@ export function getTicketPermissions(user, ticket) {
   return {
     statuses: nextStatuses(user, ticket, isWorking),
     canReply: !isClosed && (isCustomer || isWorking),
+    canWriteNotes: !isClosed && !isCustomer && isWorking,
     canEditDetails: isAdmin ? !isClosed : isCustomer && ticket.status === STATUS.OPEN,
     canChangePriority: isWorking && !isClosed,
     canAssign: isAdmin && !isClosed,

@@ -34,11 +34,39 @@ export const validateRegistration = ({ name, email, password, confirmPassword })
     confirmPassword: password === confirmPassword ? null : 'The passwords do not match',
   });
 
-export const validateTicket = ({ title, description, category }) =>
+// customerId exists only in the form that staff use.
+export const validateTicket = ({ title, description, category, customerId }) =>
   collect({
+    customerId: customerId === '' ? 'Choose a customer' : null,
     title: checkLength(title, 5, 120),
     description: checkLength(description, 10, 5000),
     category: category ? null : 'Choose a category',
+  });
+
+export const validateProfile = ({ name }) => collect({ name: checkLength(name, 2, 80) });
+
+export const validatePasswordChange = ({ currentPassword, newPassword, confirmPassword }) =>
+  collect({
+    currentPassword: currentPassword ? null : 'Enter your current password',
+    newPassword: checkNewPassword(newPassword),
+    confirmPassword: newPassword === confirmPassword ? null : 'The passwords do not match',
+  });
+
+function checkHours(value) {
+  const hours = Number(value);
+  return Number.isInteger(hours) && hours >= 1 && hours <= 720
+    ? null
+    : 'Enter whole hours from 1 to 720';
+}
+
+export const validateSla = ({ responseHours, resolutionHours }) =>
+  collect({
+    responseHours: checkHours(responseHours),
+    resolutionHours:
+      checkHours(resolutionHours) ??
+      (Number(resolutionHours) < Number(responseHours)
+        ? 'Must not be shorter than the response time'
+        : null),
   });
 
 export const validateComment = ({ message }) =>

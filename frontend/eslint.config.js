@@ -17,6 +17,6 @@ export default [
     // Core ESLint does not count JSX usage, so component names are exempt.
     rules: { 'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z]', argsIgnorePattern: '^[A-Z_]' }] },
   },
-  { files: ['**/*.test.{js,jsx}'], languageOptions: { globals: globals.vitest } },
+  { files: ['**/*.test.{js,jsx}', 'src/setupTests.js'], languageOptions: { globals: globals.vitest } },
   { files: ['vite.config.js'], languageOptions: { globals: globals.node } },
 ];

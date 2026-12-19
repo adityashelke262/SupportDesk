@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getCurrentUser } from '../services/authService.js';
 import * as ticketService from '../services/ticketService.js';
-import { listActiveAgents } from '../services/userService.js';
+import { listActiveAgents, listCustomers } from '../services/userService.js';
 import { admin, agent, customer, makeTicket, renderApp } from './renderApp.jsx';
 
 vi.mock('../services/authService.js');
@@ -56,6 +56,26 @@ describe('ticket form', () => {
   });
 });
 
+test('staff choose the customer of a new ticket', async () => {
+  getCurrentUser.mockResolvedValue(agent);
+  listCustomers.mockResolvedValue([{ ...customer, email: 'olivia@example.com' }]);
+  ticketService.createTicket.mockResolvedValue(ticket);
+  ticketService.getTicket.mockResolvedValue(ticket);
+  renderApp('/tickets/new');
+  await userEvent.type(await screen.findByLabelText('Title'), ticket.title);
+  await userEvent.type(screen.getByLabelText('Description'), ticket.description);
+  await userEvent.selectOptions(screen.getByLabelText('Category'), 'Billing');
+  await userEvent.click(screen.getByRole('button', { name: 'Create ticket' }));
+  expect(screen.getByText('Choose a customer', { selector: 'p' })).toBeInTheDocument();
+  expect(ticketService.createTicket).not.toHaveBeenCalled();
+
+  await userEvent.selectOptions(screen.getByLabelText('Customer'), customer._id);
+  await userEvent.click(screen.getByRole('button', { name: 'Create ticket' }));
+  expect(ticketService.createTicket).toHaveBeenCalledWith(
+    expect.objectContaining({ customerId: customer._id }),
+  );
+});
+
 describe('ticket list', () => {
   test('shows tickets and moves between pages', async () => {
     getCurrentUser.mockResolvedValue(admin);
@@ -83,7 +103,31 @@ describe('ticket details', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Send reply' }));
     expect(await screen.findByText('Any news?', { selector: 'p' })).toBeInTheDocument();
     expect(reply).toHaveValue('');
+    expect(ticketService.addComment).toHaveBeenCalledWith(ticket._id, {
+      message: 'Any news?',
+      isInternal: false,
+    });
+    expect(screen.queryByRole('button', { name: 'Internal note' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Service level' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Actions' })).not.toBeInTheDocument();
+  });
+
+  test('staff write an internal note, which is clearly marked', async () => {
+    await openTicket(admin, makeTicket({ resolutionDueAt: '2026-12-02T10:00:00.000Z' }));
+    ticketService.addComment.mockResolvedValue({
+      _id: 'x2',
+      author: admin,
+      message: 'Check the contract first',
+      isInternal: true,
+      createdAt: new Date().toISOString(),
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Internal note' }));
+    await userEvent.type(screen.getByLabelText('Your internal note'), 'Check the contract first');
+    await userEvent.click(screen.getByRole('button', { name: 'Add note' }));
+    const note = (await screen.findByText('Check the contract first', { selector: 'p' })).closest('li');
+    expect(note).toHaveTextContent('Internal note');
+    expect(ticketService.addComment.mock.lastCall[1].isInternal).toBe(true);
+    expect(screen.getByRole('heading', { name: 'Service level' })).toBeInTheDocument();
   });
 
   test('an agent can only read an unassigned ticket', async () => {

@@ -12,6 +12,9 @@ export const STATUS = {
 
 export const STATUSES = Object.values(STATUS);
 
+// Tickets in these states still need work.
+export const ACTIVE_STATUSES = [STATUS.OPEN, STATUS.IN_PROGRESS];
+
 export const PRIORITIES = ['Low', 'Medium', 'High', 'Critical'];
 
 export const CATEGORIES = [

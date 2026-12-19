@@ -1,3 +1,6 @@
+import { X } from 'lucide-react';
+import { formatDay } from '../../utils/format.js';
+import { parsePeriod } from '../../utils/period.js';
 import Button from './Button.jsx';
 import SearchBox from './SearchBox.jsx';
 
@@ -23,6 +26,19 @@ function FilterSelect({ name, label, all, options, value = '', onChange }) {
   );
 }
 
+// Charts link to lists with a period. It must be visible, or the short list would be confusing.
+function PeriodChip({ value, onClear }) {
+  const { from, to } = parsePeriod(value);
+  return (
+    <span className="chip">
+      Created {formatDay(from)} to {formatDay(to)}
+      <button type="button" aria-label="Remove the date filter" onClick={onClear}>
+        <X size={14} aria-hidden="true" />
+      </button>
+    </span>
+  );
+}
+
 // `list` is the result of useListParams.
 export default function FilterBar({ list, searchLabel, filters }) {
   return (
@@ -40,6 +56,9 @@ export default function FilterBar({ list, searchLabel, filters }) {
           onChange={list.setFilter}
         />
       ))}
+      {list.filters.created && (
+        <PeriodChip value={list.filters.created} onClear={() => list.setFilter('created', '')} />
+      )}
       {list.hasFilters && (
         <Button variant="secondary" onClick={list.clear}>
           Clear filters

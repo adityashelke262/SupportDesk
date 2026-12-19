@@ -21,3 +21,11 @@ export async function register({ name, email, password }) {
 export async function logout() {
   await apiClient.post('/auth/logout');
 }
+
+export async function updateProfile({ name }) {
+  return (await apiClient.patch('/auth/me', { name })).data;
+}
+
+export async function changePassword({ currentPassword, newPassword }) {
+  await apiClient.patch('/auth/password', { currentPassword, newPassword });
+}

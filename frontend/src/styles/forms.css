@@ -5,29 +5,6 @@
   padding: 24px 16px;
 }
 
-.auth-card {
-  width: min(420px, 100%);
-  padding: 28px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
-
-.auth-card .brand {
-  padding-inline: 0;
-}
-
-.auth-card .page-header__title {
-  font-size: 1.5rem;
-}
-
-.auth-card__footer {
-  margin-top: 20px;
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
 .form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -43,7 +20,13 @@
 .form__actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
+}
+
+.form__saved {
+  color: var(--color-success);
+  font-weight: 500;
 }
 
 .field {
@@ -61,6 +44,23 @@
   background: var(--color-surface);
   border: 1px solid var(--color-control-border);
   border-radius: var(--radius-sm);
+}
+
+select.control {
+  cursor: pointer;
+}
+
+.control[readonly] {
+  background: var(--color-neutral-soft);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.control--small {
+  width: auto;
+  max-width: 100%;
+  padding: 4px 8px;
+  font-size: 0.8125rem;
 }
 
 textarea.control {
@@ -82,4 +82,57 @@ textarea.control {
 
 .field__error {
   color: var(--color-danger);
+}
+
+.segmented {
+  display: inline-flex;
+  justify-self: start;
+  padding: 3px;
+  background: var(--color-neutral-soft);
+  border-radius: var(--radius-md);
+}
+
+.segmented__option {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.segmented__option[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-primary-text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 14%);
+}
+
+.theme-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.theme-option:has(:checked) {
+  border-color: var(--color-primary-text);
+  background: var(--color-primary-soft);
+}
+
+.theme-option input {
+  accent-color: var(--color-primary);
 }

@@ -32,6 +32,9 @@ export default function AuthProvider({ children }) {
         setUser(await authService.register(details));
         setHasLoggedOut(false);
       },
+      async updateProfile(details) {
+        setUser(await authService.updateProfile(details));
+      },
       async logout() {
         await authService.logout();
         setHasLoggedOut(true);

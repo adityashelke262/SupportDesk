@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getCurrentUser } from '../services/authService.js';
-import { listTickets } from '../services/ticketService.js';
+import { assignTicket, listTickets } from '../services/ticketService.js';
 import * as userService from '../services/userService.js';
 import { admin, agent, customer, makeTicket, renderApp } from './renderApp.jsx';
 
@@ -36,19 +36,20 @@ describe('ticket filters', () => {
     await screen.findByText(ticket.title);
     await userEvent.selectOptions(screen.getByLabelText('Status'), 'Open');
     await waitFor(() => expect(lastQuery()).toEqual({ status: 'Open', page: 1 }));
-    await userEvent.type(screen.getByRole('searchbox'), ' invoice {enter}');
+    await userEvent.type(screen.getByLabelText('Search text or reference'), ' invoice {enter}');
     await waitFor(() =>
       expect(lastQuery()).toEqual({ status: 'Open', search: 'invoice', page: 1 }),
     );
     await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
     await waitFor(() => expect(lastQuery()).toEqual({ page: 1 }));
-    expect(screen.getByRole('searchbox')).toHaveValue('');
+    expect(screen.getByLabelText('Search text or reference')).toHaveValue('');
   });
 
   test('an admin can filter by agent', async () => {
     renderApp('/tickets');
-    await screen.findByRole('option', { name: agent.name });
-    expect(screen.getByRole('option', { name: 'Unassigned' })).toBeInTheDocument();
+    const filter = await screen.findByLabelText('Assigned to');
+    expect(await within(filter).findByRole('option', { name: agent.name })).toBeInTheDocument();
+    expect(within(filter).getByRole('option', { name: 'Unassigned' })).toBeInTheDocument();
   });
 
   test('an agent cannot replace the fixed assignment filter', async () => {
@@ -67,6 +68,34 @@ describe('ticket filters', () => {
       'aria-busy',
       'true',
     );
+  });
+});
+
+describe('ready-made lists', () => {
+  test('apply their own filters and hide the ones they fix', async () => {
+    renderApp('/queue?sort=oldest');
+    await screen.findByText(ticket.title);
+    expect(lastQuery()).toEqual({ queue: 'urgent', sort: 'due', page: 1 });
+    expect(screen.queryByLabelText('Sort by')).not.toBeInTheDocument();
+  });
+
+  test('a period from a chart is shown and can be removed', async () => {
+    renderApp('/tickets?created=2026-12-01..2026-12-07');
+    await screen.findByText(ticket.title);
+    expect(lastQuery()).toEqual({ from: '2026-12-01', to: '2026-12-07', page: 1 });
+    await userEvent.click(screen.getByRole('button', { name: 'Remove the date filter' }));
+    await waitFor(() => expect(lastQuery()).toEqual({ page: 1 }));
+  });
+
+  test('an admin assigns a ticket from the list', async () => {
+    assignTicket.mockResolvedValue({});
+    renderApp('/unassigned');
+    const select = await screen.findByLabelText(`Assign ${ticket.title}`);
+    await within(select).findByRole('option', { name: agent.name });
+    const requests = listTickets.mock.calls.length;
+    await userEvent.selectOptions(select, agent.name);
+    expect(assignTicket).toHaveBeenCalledWith(ticket._id, agent._id);
+    await waitFor(() => expect(listTickets.mock.calls.length).toBe(requests + 1));
   });
 });
 

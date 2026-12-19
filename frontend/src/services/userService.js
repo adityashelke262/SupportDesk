@@ -13,3 +13,8 @@ export async function listActiveAgents() {
 export async function setUserStatus(id, isActive) {
   return (await apiClient.patch(`/users/${id}/status`, { isActive })).data;
 }
+
+export async function listCustomers(search) {
+  const params = { limit: 20, ...(search && { search }) };
+  return (await apiClient.get('/users/customers', { params })).data;
+}

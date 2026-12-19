@@ -8,7 +8,7 @@ export default function ActivityHistory({ entries }) {
       <ol className="timeline">
         {entries.toReversed().map((entry) => (
           // Entries are only ever added, so the time and action identify one.
-          <li key={`${entry.timestamp}-${entry.action}`}>
+          <li key={`${entry.timestamp}-${entry.action}`} className={`timeline__item--${entry.action}`}>
             <strong>{entry.actor.name}</strong> {describeActivity(entry)}
             <span className="table__note">
               <TimeAgo value={entry.timestamp} />

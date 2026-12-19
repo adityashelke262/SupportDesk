@@ -1,5 +1,6 @@
 .bar-list,
-.columns {
+.legend,
+.donut__legend {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -38,83 +39,212 @@
   font-variant-numeric: tabular-nums;
 }
 
-.columns {
+.swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.swatch--line {
+  width: 14px;
+  height: 3px;
+}
+
+.legend {
   display: flex;
-  margin-top: 12px;
+  gap: 16px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
 }
 
-.column {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  text-align: center;
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 
-.column__plot {
+/* The axis and the plot share one row, and the days sit below the plot. */
+.chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 10px;
+  padding-top: 10px;
+}
+
+.chart__axis {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  height: 140px;
-  border-bottom: 1px solid var(--color-border);
+  justify-content: space-between;
+  /* Centres the first and last number on their grid lines. */
+  margin: -9px 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  text-align: right;
 }
 
-.column__bar {
-  width: 70%;
-  max-width: 24px;
-  border-radius: 4px 4px 0 0;
-  background: var(--color-chart);
+.chart__plot {
+  position: relative;
+  height: 210px;
+  border-radius: 4px;
+  cursor: crosshair;
+  touch-action: pan-y;
 }
 
-.column:hover .column__bar {
-  background: var(--color-primary);
+.chart__plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.column__count {
+.chart__grid {
+  stroke: var(--color-grid);
+  vector-effect: non-scaling-stroke;
+}
+
+.chart__line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart__crosshair {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-control-border);
+  pointer-events: none;
+}
+
+.chart__dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.chart__tooltip {
+  position: absolute;
+  top: 4px;
+  display: grid;
+  gap: 2px;
+  min-width: 120px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-tooltip);
+  color: #fff;
   font-size: 0.8125rem;
-  font-weight: 500;
+  pointer-events: none;
+  transform: translateX(-50%);
 }
 
-.column__day,
-.columns__range {
+.chart__tooltip[hidden] {
+  display: none;
+}
+
+.chart__tooltip > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.chart__days {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
   color: var(--color-text-muted);
   font-size: 0.75rem;
 }
 
-.columns__range {
+.chart__data {
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.chart__data summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.chart__table {
+  max-height: 240px;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+
+.donut {
   display: flex;
-  justify-content: space-between;
-  margin-top: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 24px;
 }
 
-.column__tooltip {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  z-index: 5;
-  display: none;
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--color-text);
-  color: #fff;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-  transform: translateX(-50%);
-  pointer-events: none;
+.donut__ring {
+  position: relative;
+  width: 168px;
 }
 
-.column:hover .column__tooltip {
+.donut__ring svg {
   display: block;
+  transform: rotate(-90deg);
 }
 
-/* The outer columns open inwards, so the tooltip never leaves the panel. */
-.column:nth-child(-n + 3) .column__tooltip {
-  left: 0;
-  transform: none;
+.donut__ring circle {
+  fill: none;
+  stroke-width: 5.5;
 }
 
-.column:nth-last-child(-n + 3) .column__tooltip {
-  right: 0;
-  left: auto;
-  transform: none;
+.donut__track {
+  stroke: var(--color-grid);
+}
+
+.donut__total {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.donut__total strong {
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.donut__legend {
+  flex: 1 1 190px;
+}
+
+.donut__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto 42px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.donut__row > :last-child {
+  text-align: right;
+}
+
+.donut__row:hover {
+  background: var(--color-primary-soft);
 }

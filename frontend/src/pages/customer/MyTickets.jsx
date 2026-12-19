@@ -15,7 +15,6 @@ export default function MyTickets() {
         {createLink}
       </PageHeader>
       <TicketListView
-        showCustomer={false}
         emptyMessage="You have not created any tickets yet."
         emptyAction={createLink}
       />

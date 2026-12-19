@@ -115,7 +115,7 @@ describe('registration', () => {
   });
 });
 
-test.each(['/users', '/unassigned', '/nowhere'])('a customer cannot open %s', async (path) => {
+test.each(['/users', '/unassigned', '/board', '/analytics', '/sla', '/nowhere'])('a customer cannot open %s', async (path) => {
   authService.getCurrentUser.mockResolvedValue(customer);
   renderApp(path);
   expect(await heading('Page not found')).toBeInTheDocument();

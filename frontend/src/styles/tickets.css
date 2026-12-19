@@ -5,9 +5,43 @@
   gap: 16px;
 }
 
-@media (max-width: 1080px) {
+/* Staff see one more column of details. It moves below the actions when space is short. */
+.ticket-layout--staff {
+  grid-template-areas:
+    'main side'
+    'main info';
+  grid-template-rows: auto 1fr;
+}
+
+.ticket-layout--staff .ticket-layout__main {
+  grid-area: main;
+}
+
+.ticket-layout--staff .ticket-layout__side {
+  grid-area: side;
+}
+
+.ticket-layout--staff .ticket-layout__info {
+  grid-area: info;
+}
+
+@media (min-width: 1280px) {
+  .ticket-layout--staff {
+    grid-template-areas: 'info main side';
+    grid-template-columns: 260px minmax(0, 1fr) 300px;
+    grid-template-rows: auto;
+  }
+}
+
+@media (max-width: 1000px) {
   .ticket-layout {
+    grid-template-areas: none;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .ticket-layout--staff > * {
+    grid-area: auto !important;
   }
 }
 
@@ -24,10 +58,12 @@
   padding: 14px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+  transition: box-shadow 0.15s;
 }
 
 .ticket-card:hover {
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-text);
+  box-shadow: var(--shadow-raised);
 }
 
 .ticket-card__meta {
@@ -92,6 +128,30 @@
   background: var(--color-primary-soft);
 }
 
+.comment__body--note {
+  background: var(--color-warning-soft);
+  border: 1px dashed var(--color-note-border);
+}
+
+.comment__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  vertical-align: bottom;
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.composer {
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.composer--note .control {
+  background: var(--color-warning-soft);
+}
+
 .comment__meta {
   margin-bottom: 4px;
   color: var(--color-text-muted);
@@ -108,10 +168,26 @@
 
 .timeline li {
   padding-left: 14px;
-  border-left: 2px solid var(--color-primary-active);
+  border-left: 2px solid var(--color-border);
 }
 
 .feed__link {
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
+}
+
+.target-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.target__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
 }

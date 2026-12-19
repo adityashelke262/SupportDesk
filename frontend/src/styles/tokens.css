@@ -1,41 +1,115 @@
-/* Every colour, size and shadow used in the app. Components must use these variables. */
+/* Every colour, size and shadow used in the app. Components must use these variables,
+   because the dark theme below only changes the variables. */
 :root {
-  --color-primary: #4a35b5;
-  --color-primary-hover: #3c2a99;
-  --color-primary-soft: #eceaf8;
-  --color-primary-active: #e4e5fa;
+  color-scheme: light;
 
-  --color-page: #fcfcfe;
+  --color-primary: #5b3fd6;
+  --color-primary-hover: #4a31b8;
+  --color-primary-soft: #ece8fc;
+  --color-primary-text: #5b3fd6;
+
+  --color-page: #f6f5fb;
   --color-surface: #ffffff;
-  --color-sidebar: #f5f5fe;
-  --color-border: #e3e3ea;
+  --color-border: #e6e3f1;
+  --color-control-border: #8b87a0;
 
-  --color-text: #101018;
-  --color-text-muted: #51515e;
+  --color-sidebar: #17132b;
+  --color-sidebar-text: #c9c4e3;
+  --color-sidebar-muted: #9d96c2;
+  --color-sidebar-hover: #27213f;
+  --color-sidebar-active: #6a4ce2;
+  --color-sidebar-border: #2c2547;
 
-  --color-success: #15803d;
+  --color-text: #17142a;
+  --color-text-muted: #5f5a76;
+
+  --color-success: #15713a;
   --color-success-soft: #dcf5e6;
-  --color-warning: #8a5a00;
-  --color-warning-soft: #fdf0d0;
-  --color-danger: #c01f1f;
+  --color-warning: #8a4b00;
+  --color-warning-soft: #feeed6;
+  --color-danger: #b81c1c;
   --color-danger-soft: #fde4e4;
-  --color-info: #0b63b0;
-  --color-info-soft: #dff0fe;
-  --color-neutral-soft: #f0f0f4;
-  --color-control-border: #8a8a99;
+  --color-danger-solid: #c01f1f;
+  --color-info: #0a5aa6;
+  --color-info-soft: #def0fe;
+  --color-neutral: #55516a;
+  --color-neutral-soft: #efedf6;
+  --color-note-border: #f0c98d;
 
-  /* Charts use one hue, because every bar is already labelled */
-  --color-chart: #6d68f0;
+  /* Chart colours were checked for colour-blind readers, including the pair where the ring closes. */
+  --color-chart: #7a5ff0;
+  --color-grid: #e9e6f3;
+  --color-status-open: #257de0;
+  --color-status-in-progress: #f47230;
+  --color-status-resolved: #00a884;
+  --color-status-closed: #5d5a70;
+  --color-series-created: #257de0;
+  --color-series-resolved: #00a884;
+  --color-tooltip: #17132b;
+
+  --hero-from: #4a2fc4;
+  --hero-to: #7a4fe8;
 
   --font-body: 'Inter Variable', system-ui, sans-serif;
   --font-heading: 'DM Sans Variable', var(--font-body);
 
   --radius-sm: 8px;
   --radius-md: 10px;
-  --radius-lg: 18px;
-  --shadow-card: 0 1px 2px rgb(16 16 24 / 4%);
-  --shadow-drawer: 0 8px 32px rgb(16 16 24 / 18%);
+  --radius-lg: 16px;
+  --shadow-card: 0 1px 2px rgb(23 19 43 / 4%), 0 4px 16px rgb(23 19 43 / 4%);
+  --shadow-raised: 0 2px 4px rgb(23 19 43 / 6%), 0 10px 28px rgb(23 19 43 / 10%);
+  --shadow-drawer: 0 8px 32px rgb(23 19 43 / 22%);
 
-  --sidebar-width: 256px;
-  --navbar-height: 56px;
+  --sidebar-width: 244px;
+  --navbar-height: 60px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-primary: #7257e8;
+  --color-primary-hover: #6246d8;
+  --color-primary-soft: #2a2344;
+  --color-primary-text: #b3a2ff;
+
+  --color-page: #121019;
+  --color-surface: #1b1924;
+  --color-border: #2e2a3d;
+  --color-control-border: #767089;
+
+  --color-sidebar: #0e0c15;
+  --color-sidebar-hover: #211d30;
+  --color-sidebar-border: #262233;
+
+  --color-text: #eeecf6;
+  --color-text-muted: #a7a2bb;
+
+  --color-success: #6fdc9d;
+  --color-success-soft: #14301f;
+  --color-warning: #ffc078;
+  --color-warning-soft: #3a2610;
+  --color-danger: #ff9d9d;
+  --color-danger-soft: #401a1f;
+  --color-info: #8cc6ff;
+  --color-info-soft: #12293f;
+  --color-neutral: #b9b4cc;
+  --color-neutral-soft: #272335;
+  --color-note-border: #6b4a1e;
+
+  --color-chart: #8a72f0;
+  --color-grid: #2b2738;
+  --color-status-open: #338ced;
+  --color-status-in-progress: #e76624;
+  --color-status-resolved: #00a888;
+  --color-status-closed: #757189;
+  --color-series-created: #338ced;
+  --color-series-resolved: #00a888;
+  --color-tooltip: #3a3450;
+
+  --hero-from: #33238a;
+  --hero-to: #5637b5;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-raised: 0 8px 28px rgb(0 0 0 / 45%);
+  --shadow-drawer: 0 8px 32px rgb(0 0 0 / 60%);
 }

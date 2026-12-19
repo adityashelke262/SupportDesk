@@ -14,13 +14,17 @@ export default function Sidebar({ onNavigate }) {
   return (
     <aside className="sidebar">
       <Brand />
-      <nav aria-label="Main">
-        <p className="sidebar__heading">Navigation</p>
-        {NAVIGATION[user.role].map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end className="sidebar__link" onClick={onNavigate}>
-            <Icon size={18} aria-hidden="true" />
-            {label}
-          </NavLink>
+      <nav className="sidebar__nav" aria-label="Main">
+        {NAVIGATION[user.role].map(({ heading, items }) => (
+          <section key={heading} className="sidebar__group">
+            <p className="sidebar__heading">{heading}</p>
+            {items.map(({ to, label, icon: Icon }) => (
+              <NavLink key={to} to={to} end className="sidebar__link" onClick={onNavigate}>
+                <Icon size={17} aria-hidden="true" />
+                {label}
+              </NavLink>
+            ))}
+          </section>
         ))}
       </nav>
       <div className="sidebar__footer">
@@ -33,7 +37,7 @@ export default function Sidebar({ onNavigate }) {
           <Avatar name={user.name} />
           <div className="sidebar__identity">
             <p>{user.name}</p>
-            <p className="table__note">{ROLE_LABELS[user.role]}</p>
+            <p className="sidebar__role">{ROLE_LABELS[user.role]}</p>
           </div>
           <button
             type="button"

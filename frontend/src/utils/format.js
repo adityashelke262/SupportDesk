@@ -24,6 +24,23 @@ export function formatTimeAgo(value, now = Date.now()) {
   return unit === 'second' ? 'just now' : relative.format(Math.round(seconds / size), unit);
 }
 
+// 5400000 becomes "1h 30m". Only the two largest units are shown.
+export function formatDuration(milliseconds) {
+  const minutes = Math.max(1, Math.round(milliseconds / 60_000));
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  if (days) return hours ? `${days}d ${hours}h` : `${days}d`;
+  if (hours) return minutes % 60 ? `${hours}h ${minutes % 60}m` : `${hours}h`;
+  return `${minutes}m`;
+}
+
+// For averages from the API, which are given in hours and can be missing.
+export function formatHours(hours) {
+  return hours === null ? '–' : formatDuration(hours * 3_600_000);
+}
+
+export const formatPercent = (value) => (value === null ? '–' : `${value}%`);
+
 // A short reference that is easier to read than the full database id.
 export function ticketReference(id) {
   return `#${id.slice(-6).toUpperCase()}`;
@@ -46,6 +63,12 @@ export function describeActivity({ action, from, to, assignee }) {
       return assignee ? `assigned the ticket to ${assignee.name}` : 'assigned the ticket';
     case 'unassigned':
       return assignee ? `unassigned ${assignee.name}` : 'unassigned the ticket';
+    case 'details_edited':
+      return `edited the ${to}`;
+    case 'replied':
+      return 'wrote a reply';
+    case 'noted':
+      return 'added an internal note';
     default:
       return 'updated the ticket';
   }
