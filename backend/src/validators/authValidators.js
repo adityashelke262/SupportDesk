@@ -15,6 +15,13 @@ export const newPassword = z
 // Unlisted fields such as "role" are dropped, so nobody can register as an admin.
 export const registerSchema = z.object({ name, email, password: newPassword });
 
+export const updateProfileSchema = z.strictObject({ name });
+
+export const changePasswordSchema = z.strictObject({
+  currentPassword: z.string().min(1, 'Enter your current password').max(200),
+  newPassword,
+});
+
 // Login does not repeat the password rules; a wrong password is simply wrong.
 export const loginSchema = z.object({
   email,

@@ -9,6 +9,6 @@ export async function list(req, res) {
 
 export async function create(req, res) {
   const { params, body } = req.validated;
-  const comment = await commentService.addComment(req.user, params.id, body.message);
+  const comment = await commentService.addComment(req.user, params.id, body);
   sendSuccess(res, comment, { status: 201 });
 }

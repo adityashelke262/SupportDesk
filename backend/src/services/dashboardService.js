@@ -1,18 +1,28 @@
 import { Ticket, User } from '../models/index.js';
-import { ROLES, TICKET_CATEGORY, TICKET_PRIORITY, TICKET_STATUS } from '../utils/constants.js';
+import {
+  ACTIVE_STATUSES,
+  ROLES,
+  TICKET_CATEGORY,
+  TICKET_PRIORITY,
+  TICKET_STATUS,
+} from '../utils/constants.js';
+import { DAY, startOfToday } from '../utils/dates.js';
+import { listActivity } from './activityService.js';
+import { countBy, countPerDay } from './analyticsService.js';
 
 const RECENT_LIMIT = 5;
 const VOLUME_DAYS = 14;
-const DAY = 24 * 60 * 60 * 1000;
 
-// Counts tickets per value of a field, including the values that have none.
-async function countBy(field, values, match = {}) {
-  const groups = await Ticket.aggregate([
-    { $match: match },
-    { $group: { _id: `$${field}`, count: { $sum: 1 } } },
-  ]);
-  const counts = new Map(groups.map(({ _id, count }) => [_id, count]));
-  return Object.values(values).map((value) => ({ value, count: counts.get(value) ?? 0 }));
+const UNASSIGNED = { assignedTo: null, status: { $in: ACTIVE_STATUSES } };
+
+async function recentActivity(ticketFilter) {
+  return (await listActivity({ ticketFilter, limit: RECENT_LIMIT })).items;
+}
+
+// The last 14 days, including today.
+function ticketVolume() {
+  const end = new Date(startOfToday().getTime() + DAY);
+  return countPerDay('createdAt', { start: new Date(end - VOLUME_DAYS * DAY), end });
 }
 
 function summarise(byStatus) {
@@ -24,36 +34,6 @@ function summarise(byStatus) {
     resolved: count(TICKET_STATUS.RESOLVED),
     closed: count(TICKET_STATUS.CLOSED),
   };
-}
-
-// Turns each ticket's embedded history into one combined list, newest first.
-function recentActivity(match = {}) {
-  return Ticket.aggregate([
-    { $match: match },
-    { $unwind: '$activityHistory' },
-    { $sort: { 'activityHistory.timestamp': -1 } },
-    { $limit: RECENT_LIMIT },
-    {
-      $lookup: {
-        from: User.collection.name,
-        localField: 'activityHistory.actor',
-        foreignField: '_id',
-        as: 'actor',
-      },
-    },
-    {
-      $project: {
-        _id: 0,
-        ticketId: '$_id',
-        title: 1,
-        actor: { $first: '$actor.name' },
-        action: '$activityHistory.action',
-        from: '$activityHistory.from',
-        to: '$activityHistory.to',
-        timestamp: '$activityHistory.timestamp',
-      },
-    },
-  ]);
 }
 
 // Starts from users, so agents without any tickets are listed too.
@@ -87,25 +67,6 @@ function agentWorkload() {
   ]);
 }
 
-// Tickets created per day (UTC), oldest first. Days without tickets are included as zero.
-async function ticketVolume() {
-  const today = new Date().setUTCHours(0, 0, 0, 0);
-  const days = Array.from({ length: VOLUME_DAYS }, (_, i) =>
-    new Date(today - (VOLUME_DAYS - 1 - i) * DAY).toISOString().slice(0, 10),
-  );
-  const groups = await Ticket.aggregate([
-    { $match: { createdAt: { $gte: new Date(days[0]) } } },
-    {
-      $group: {
-        _id: { $dateToString: { date: '$createdAt', format: '%Y-%m-%d' } },
-        count: { $sum: 1 },
-      },
-    },
-  ]);
-  const counts = new Map(groups.map(({ _id, count }) => [_id, count]));
-  return days.map((date) => ({ date, count: counts.get(date) ?? 0 }));
-}
-
 async function customerStats(user) {
   const match = { createdBy: user._id };
   const [byStatus, recentTickets] = await Promise.all([
@@ -120,12 +81,13 @@ async function customerStats(user) {
 
 async function agentStats(user) {
   const match = { assignedTo: user._id };
-  const [byStatus, unassigned, activity] = await Promise.all([
+  const [byStatus, unassigned, overdue, activity] = await Promise.all([
     countBy('status', TICKET_STATUS, match),
-    Ticket.countDocuments({ assignedTo: null }),
+    Ticket.countDocuments(UNASSIGNED),
+    Ticket.countDocuments({ ...match, dueAt: { $lt: new Date() } }),
     recentActivity(match),
   ]);
-  return { tickets: summarise(byStatus), unassigned, recentActivity: activity };
+  return { tickets: summarise(byStatus), unassigned, overdue, recentActivity: activity };
 }
 
 async function adminStats() {
@@ -146,7 +108,7 @@ async function adminStats() {
     ticketVolume(),
     User.countDocuments({ role: ROLES.CUSTOMER }),
     User.countDocuments({ role: ROLES.AGENT }),
-    Ticket.countDocuments({ assignedTo: null }),
+    Ticket.countDocuments(UNASSIGNED),
     agentWorkload(),
     recentActivity(),
   ]);

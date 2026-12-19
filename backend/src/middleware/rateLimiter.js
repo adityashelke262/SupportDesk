@@ -21,3 +21,4 @@ const skip = () => env.isTest;
 // Only failed logins count, so normal use never reaches the limit.
 export const loginLimiter = createLimiter({ limit: 10, skipSuccessfulRequests: true, skip });
 export const registerLimiter = createLimiter({ limit: 20, skip });
+export const passwordLimiter = createLimiter({ limit: 10, skipSuccessfulRequests: true, skip });

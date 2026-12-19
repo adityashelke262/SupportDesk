@@ -42,9 +42,28 @@ describe('creating', () => {
     expect(res.body.data.createdBy._id).toBe(customer.id);
   });
 
-  test('invalid details are rejected, and staff cannot create tickets', async () => {
+  test('invalid details are rejected', async () => {
     await customer.api.post('/api/tickets').send({ title: 'Hi' }).expect(400);
-    await agent.api.post('/api/tickets').send(ticketDetails).expect(403);
+  });
+
+  test('staff create a ticket for a customer, who becomes its owner', async () => {
+    const send = (customerId) =>
+      agent.api.post('/api/tickets').send({ ...ticketDetails, customerId });
+    const res = await send(customer.id).expect(201);
+    expect(res.body.data.createdBy._id).toBe(customer.id);
+    expect(res.body.data.activityHistory[0].actor._id).toBe(agent.id);
+
+    for (const invalid of [undefined, otherAgent.id, '6710aa0f0f0f0f0f0f0f0f0f']) {
+      const rejected = await send(invalid).expect(400);
+      expect(rejected.body.error.code).toBe('INVALID_CUSTOMER');
+    }
+  });
+
+  test('a customer cannot create a ticket in the name of someone else', async () => {
+    const res = await customer.api
+      .post('/api/tickets')
+      .send({ ...ticketDetails, customerId: stranger.id });
+    expect(res.body.data.createdBy._id).toBe(customer.id);
   });
 });
 

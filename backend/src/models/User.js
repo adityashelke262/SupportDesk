@@ -12,6 +12,8 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true, select: false },
     role: { type: String, enum: Object.values(ROLES), default: ROLES.CUSTOMER },
     isActive: { type: Boolean, default: true },
+    // Logins from before this moment stop working.
+    passwordChangedAt: { type: Date, select: false },
   },
   {
     timestamps: true,
@@ -19,6 +21,7 @@ const userSchema = new mongoose.Schema(
       // Second safety net: a freshly created document still holds the hash in memory.
       transform(_doc, json) {
         delete json.password;
+        delete json.passwordChangedAt;
         delete json.__v;
         return json;
       },

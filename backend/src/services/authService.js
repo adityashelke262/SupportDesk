@@ -25,3 +25,20 @@ export async function login({ email, password }) {
   }
   return user;
 }
+
+export function updateProfile(user, { name }) {
+  user.name = name;
+  return user.save();
+}
+
+export async function changePassword(user, { currentPassword, newPassword }) {
+  const { password } = await User.findById(user._id).select('+password');
+  if (!(await bcrypt.compare(currentPassword, password))) {
+    const details = [{ field: 'currentPassword', message: 'Incorrect password' }];
+    throw new AppError(400, 'INCORRECT_PASSWORD', 'Your current password is incorrect', details);
+  }
+  user.password = newPassword;
+  // Tokens record whole seconds, so this must not be more precise than they are.
+  user.passwordChangedAt = new Date(Math.floor(Date.now() / 1000) * 1000);
+  return user.save();
+}

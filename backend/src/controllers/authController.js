@@ -22,3 +22,14 @@ export function logout(_req, res) {
 export function getCurrentUser(req, res) {
   sendSuccess(res, req.user);
 }
+
+export async function updateProfile(req, res) {
+  sendSuccess(res, await authService.updateProfile(req.user, req.validated.body));
+}
+
+export async function changePassword(req, res) {
+  const user = await authService.changePassword(req.user, req.validated.body);
+  // Other sessions end; this one continues with a new token.
+  setAuthCookie(res, user._id);
+  sendSuccess(res, null);
+}

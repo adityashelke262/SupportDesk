@@ -16,3 +16,6 @@ coverage/
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+
+# Local database backups
+.backups/

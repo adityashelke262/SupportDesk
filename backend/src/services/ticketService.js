@@ -1,7 +1,17 @@
-import { Comment, Ticket, User } from '../models/index.js';
+import { Comment, Notification, Ticket, User } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
-import { ACTIVITY_ACTION, ROLES, TICKET_STATUS } from '../utils/constants.js';
+import {
+  ACTIVE_STATUSES,
+  ACTIVITY_ACTION,
+  NOTIFICATION_TYPE,
+  ROLES,
+  TICKET_STATUS,
+  URGENT_PRIORITIES,
+} from '../utils/constants.js';
+import { toPeriod, within } from '../utils/dates.js';
 import { containsText, paginate } from '../utils/query.js';
+import { notify } from './notificationService.js';
+import { calculateDeadlines, getPolicy, nextDeadline } from './slaService.js';
 import { assertCanUpdate, assertNotClosed, visibleTo } from './ticketPolicy.js';
 
 // _id breaks ties, so a ticket never appears on two pages.
@@ -9,6 +19,17 @@ const SORT = {
   newest: { createdAt: -1, _id: -1 },
   oldest: { createdAt: 1, _id: 1 },
   updated: { updatedAt: -1, _id: -1 },
+  due: { dueAt: 1, _id: 1 },
+};
+
+// Named groups of tickets that a single filter cannot express.
+const QUEUES = {
+  active: () => ({ status: { $in: ACTIVE_STATUSES } }),
+  urgent: () => ({
+    status: { $in: ACTIVE_STATUSES },
+    priority: { $in: URGENT_PRIORITIES },
+  }),
+  overdue: () => ({ dueAt: { $lt: new Date() } }),
 };
 
 const PEOPLE = [
@@ -60,7 +81,8 @@ function matchesSearch(search) {
 }
 
 export function listTickets(user, query) {
-  const { search, status, priority, category, assignedTo, sort, page, limit } = query;
+  const { search, status, priority, category, assignedTo, queue, from, to, sort, page, limit } =
+    query;
   // $and keeps the visibility rule separate, so a filter can narrow it but never replace it.
   const conditions = [visibleTo(user)];
 
@@ -70,6 +92,10 @@ export function listTickets(user, query) {
   if (assignedTo === 'me') conditions.push({ assignedTo: user._id });
   else if (assignedTo === 'unassigned') conditions.push({ assignedTo: null });
   else if (assignedTo) conditions.push({ assignedTo });
+  if (queue) conditions.push(QUEUES[queue]());
+  if (from) conditions.push({ createdAt: within(toPeriod({ from, to })) });
+  // Sorting by deadline only makes sense for tickets that have one.
+  if (sort === 'due') conditions.push({ dueAt: { $ne: null } });
   if (search) conditions.push(matchesSearch(search));
 
   const tickets = Ticket.find({ $and: conditions })
@@ -84,13 +110,55 @@ export async function getTicket(user, id) {
   return ticket.populate(PEOPLE_AND_HISTORY);
 }
 
-export async function createTicket(user, details) {
-  const ticket = await Ticket.create({
+// Customers create their own tickets. Staff must say which customer a ticket is for.
+async function findTicketOwner(user, customerId) {
+  if (user.role === ROLES.CUSTOMER) return user._id;
+
+  const isCustomer =
+    customerId &&
+    (await User.exists({ _id: customerId, role: ROLES.CUSTOMER, isActive: true }));
+  if (!isCustomer) {
+    const details = [{ field: 'customerId', message: 'Choose an active customer' }];
+    throw new AppError(400, 'INVALID_CUSTOMER', 'Choose an active customer', details);
+  }
+  return customerId;
+}
+
+export async function createTicket(user, { customerId, ...details }) {
+  const createdBy = await findTicketOwner(user, customerId);
+  const now = new Date();
+  const ticket = new Ticket({
     ...details,
-    createdBy: user._id,
+    createdBy,
+    createdAt: now,
+    slaStartedAt: now,
     activityHistory: [{ actor: user._id, action: ACTIVITY_ACTION.CREATED }],
   });
+  ticket.set(calculateDeadlines(ticket, await getPolicy(ticket.priority)));
+  ticket.dueAt = nextDeadline(ticket);
+  await ticket.save();
+
+  const admins = await User.distinct('_id', { role: ROLES.ADMIN, isActive: true });
+  await notify({
+    type: NOTIFICATION_TYPE.TICKET_CREATED,
+    ticket,
+    actor: user,
+    recipients: [...admins, createdBy],
+  });
   return ticket.populate(PEOPLE_AND_HISTORY);
+}
+
+// A new priority or a reopened ticket gets new deadlines. Other changes keep the existing ones.
+async function slaChanges(ticket, changes) {
+  const isReopened =
+    changes.status === TICKET_STATUS.OPEN && !ACTIVE_STATUSES.includes(ticket.status);
+  const fields = isReopened ? { slaStartedAt: new Date() } : {};
+  const current = { ...ticket.toObject(), ...changes, ...fields };
+
+  if (isReopened || changes.priority) {
+    Object.assign(fields, calculateDeadlines(current, await getPolicy(current.priority)));
+  }
+  return { ...fields, dueAt: nextDeadline({ ...current, ...fields }) };
 }
 
 export async function updateTicket(user, id, requested) {
@@ -103,7 +171,16 @@ export async function updateTicket(user, id, requested) {
   if (Object.keys(changes).length === 0) return ticket.populate(PEOPLE_AND_HISTORY);
 
   const activity = [];
-  const fields = { ...changes };
+  const fields = { ...changes, ...(await slaChanges(ticket, changes)) };
+  const editedDetails = ['title', 'description', 'category'].filter((field) => field in changes);
+
+  if (editedDetails.length > 0) {
+    activity.push({
+      actor: user._id,
+      action: ACTIVITY_ACTION.DETAILS_EDITED,
+      to: editedDetails.join(', '),
+    });
+  }
 
   if (changes.status) {
     activity.push({
@@ -123,7 +200,17 @@ export async function updateTicket(user, id, requested) {
       to: changes.priority,
     });
   }
-  return saveChanges(ticket, fields, activity);
+  const updated = await saveChanges(ticket, fields, activity);
+  if (changes.status) {
+    await notify({
+      type: NOTIFICATION_TYPE.STATUS_CHANGED,
+      ticket,
+      actor: user,
+      recipients: [ticket.createdBy, ticket.assignedTo],
+      status: changes.status,
+    });
+  }
+  return updated;
 }
 
 export async function assignTicket(user, id, agentId) {
@@ -141,12 +228,22 @@ export async function assignTicket(user, id, agentId) {
     action: agentId ? ACTIVITY_ACTION.ASSIGNED : ACTIVITY_ACTION.UNASSIGNED,
     assignee: agentId ?? current,
   };
-  return saveChanges(ticket, { assignedTo: agentId }, [activity]);
+  const updated = await saveChanges(ticket, { assignedTo: agentId }, [activity]);
+  await notify({
+    type: NOTIFICATION_TYPE.ASSIGNED,
+    ticket,
+    actor: user,
+    recipients: [agentId],
+  });
+  return updated;
 }
 
 export async function deleteTicket(user, id) {
   const ticket = await findVisibleTicket(user, id);
-  // Comments go first: if the second step fails, the ticket remains and can be deleted again.
-  await Comment.deleteMany({ ticketId: ticket._id });
+  // The ticket goes last: if an earlier step fails, it remains and can be deleted again.
+  await Promise.all([
+    Comment.deleteMany({ ticketId: ticket._id }),
+    Notification.deleteMany({ ticketId: ticket._id }),
+  ]);
   await ticket.deleteOne();
 }

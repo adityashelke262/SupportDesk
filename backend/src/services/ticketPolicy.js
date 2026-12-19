@@ -32,6 +32,13 @@ export function assertCanAct(user, ticket) {
   }
 }
 
+// Internal notes exist for staff. Customers can neither write nor read them.
+export const canSeeInternalNotes = (user) => user.role !== ROLES.CUSTOMER;
+
+export function assertCanWriteInternalNote(user) {
+  if (!canSeeInternalNotes(user)) throw forbidden('Only support staff can write internal notes');
+}
+
 export function assertNotClosed(ticket) {
   if (ticket.status === CLOSED) {
     throw conflict('TICKET_CLOSED', 'This ticket is closed. Reopen it to make changes.');

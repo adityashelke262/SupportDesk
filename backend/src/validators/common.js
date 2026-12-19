@@ -10,6 +10,23 @@ export const pagination = {
   limit: z.coerce.number().int().min(1).max(100).default(10),
 };
 
+const MAX_PERIOD_DAYS = 366;
+
+// Two optional dates such as 2026-12-01. They must be given together.
+export const period = { from: z.iso.date().optional(), to: z.iso.date().optional() };
+
+export function isValidPeriod({ from, to }) {
+  if (!from && !to) return true;
+  if (!from || !to) return false;
+  const days = (new Date(to) - new Date(from)) / (24 * 60 * 60 * 1000);
+  return days >= 0 && days < MAX_PERIOD_DAYS;
+}
+
+export const invalidPeriod = {
+  message: `Give both dates, in order and at most ${MAX_PERIOD_DAYS} days apart`,
+  path: ['from'],
+};
+
 export const searchTerm = z
   .string()
   .trim()

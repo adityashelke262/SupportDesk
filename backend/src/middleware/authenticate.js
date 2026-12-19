@@ -1,13 +1,15 @@
 import { User } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
-import { AUTH_COOKIE, readUserId } from '../utils/token.js';
+import { AUTH_COOKIE, readToken } from '../utils/token.js';
 
 // Who are you? Loads the user on every request, so deactivation takes effect immediately.
 export async function authenticate(req, _res, next) {
-  const userId = readUserId(req.cookies[AUTH_COOKIE]);
-  const user = userId && (await User.findById(userId));
+  const token = readToken(req.cookies[AUTH_COOKIE]);
+  const user = token && (await User.findById(token.userId).select('+passwordChangedAt'));
+  // Changing the password ends every other session.
+  const isOutdated = user?.passwordChangedAt && token.issuedAt < user.passwordChangedAt;
 
-  if (!user?.isActive) {
+  if (!user?.isActive || isOutdated) {
     throw new AppError(401, 'NOT_AUTHENTICATED', 'Please log in to continue');
   }
   req.user = user;

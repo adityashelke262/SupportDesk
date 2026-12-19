@@ -13,3 +13,5 @@ export const listUsersSchema = z.object({
 });
 
 export const updateUserStatusSchema = z.strictObject({ isActive: z.boolean() });
+
+export const listCustomersSchema = z.object({ ...pagination, search: searchTerm });

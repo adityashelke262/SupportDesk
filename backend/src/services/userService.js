@@ -1,5 +1,6 @@
 import { User } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
+import { ROLES } from '../utils/constants.js';
 import { containsText, paginate } from '../utils/query.js';
 
 export function listUsers({ search, role, isActive, page, limit }) {
@@ -26,4 +27,15 @@ export async function setUserStatus(admin, id, isActive) {
   const user = await getUser(id);
   user.isActive = isActive;
   return user.save();
+}
+
+// The little that staff need to create a ticket for someone.
+export function listCustomers({ search, page, limit }) {
+  const filter = { role: ROLES.CUSTOMER, isActive: true };
+  if (search) {
+    const text = containsText(search);
+    filter.$or = [{ name: text }, { email: text }];
+  }
+  const customers = User.find(filter).select('name email').sort({ name: 1, _id: 1 });
+  return paginate(customers, { page, limit });
 }

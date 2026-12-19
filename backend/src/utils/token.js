@@ -20,11 +20,12 @@ function createToken(userId) {
   });
 }
 
-// Returns the user id, or null when the token is missing, altered or expired.
-export function readUserId(token) {
+// Returns null when the token is missing, altered or expired.
+export function readToken(token) {
   if (!token) return null;
   try {
-    return jwt.verify(token, env.JWT_SECRET, { algorithms: [ALGORITHM] }).sub;
+    const { sub, iat } = jwt.verify(token, env.JWT_SECRET, { algorithms: [ALGORITHM] });
+    return { userId: sub, issuedAt: new Date(iat * 1000) };
   } catch (err) {
     if (err instanceof jwt.JsonWebTokenError) return null;
     throw err;

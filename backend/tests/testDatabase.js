@@ -1,8 +1,8 @@
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { connectDatabase, disconnectDatabase } from '../src/config/database.js';
-import { Comment, Ticket, User } from '../src/models/index.js';
+import { Comment, Notification, SlaPolicy, Ticket, User } from '../src/models/index.js';
 
-const models = [User, Ticket, Comment];
+const models = [User, Ticket, Comment, Notification, SlaPolicy];
 let server;
 
 export async function startTestDatabase() {

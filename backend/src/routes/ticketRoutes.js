@@ -20,7 +20,7 @@ router.use(authenticate);
 router
   .route('/')
   .get(validate({ query: listTicketsSchema }), ticketController.list)
-  .post(authorize(ROLES.CUSTOMER), validate({ body: createTicketSchema }), ticketController.create);
+  .post(validate({ body: createTicketSchema }), ticketController.create);
 
 router
   .route('/:id')

@@ -37,6 +37,13 @@ const ticketSchema = new mongoose.Schema(
     status: { type: String, enum: Object.values(TICKET_STATUS), default: TICKET_STATUS.OPEN },
     // Starts the clock on the customer's window for reopening a ticket.
     resolvedAt: { type: Date, default: null },
+    // Service level (SLA). Deadlines are stored, so changing a target never rewrites the past.
+    slaStartedAt: { type: Date, default: Date.now },
+    firstRespondedAt: { type: Date, default: null },
+    firstResponseDueAt: { type: Date, default: null },
+    resolutionDueAt: { type: Date, default: null },
+    // The next deadline, or null when none applies. One field keeps "overdue" a simple query.
+    dueAt: { type: Date, default: null },
     activityHistory: [activitySchema],
   },
   { timestamps: true },
@@ -46,5 +53,7 @@ ticketSchema.index({ createdBy: 1, createdAt: -1 });
 ticketSchema.index({ assignedTo: 1, status: 1 });
 ticketSchema.index({ status: 1, priority: 1 });
 ticketSchema.index({ createdAt: -1 });
+ticketSchema.index({ dueAt: 1 });
+ticketSchema.index({ resolvedAt: 1 });
 
 export const Ticket = mongoose.model('Ticket', ticketSchema);

@@ -14,3 +14,8 @@ export async function updateStatus(req, res) {
   const { params, body } = req.validated;
   sendSuccess(res, await userService.setUserStatus(req.user, params.id, body.isActive));
 }
+
+export async function listCustomers(req, res) {
+  const { items, meta } = await userService.listCustomers(req.validated.query);
+  sendSuccess(res, items, { meta });
+}

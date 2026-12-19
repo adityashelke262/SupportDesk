@@ -2,3 +2,5 @@
 export { User } from './User.js';
 export { Ticket } from './Ticket.js';
 export { Comment } from './Comment.js';
+export { Notification } from './Notification.js';
+export { SlaPolicy } from './SlaPolicy.js';
