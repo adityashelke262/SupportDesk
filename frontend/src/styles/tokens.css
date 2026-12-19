@@ -1,0 +1,44 @@
+/* Every colour, size and shadow used in the app. Components must use these variables. */
+:root {
+  --color-primary: #4a35b5;
+  --color-primary-hover: #3c2a99;
+  --color-primary-soft: #eceaf8;
+  --color-primary-active: #e4e5fa;
+
+  --color-page: #fcfcfe;
+  --color-surface: #ffffff;
+  --color-sidebar: #f5f5fe;
+  --color-border: #e3e3ea;
+
+  --color-text: #101018;
+  --color-text-muted: #51515e;
+
+  --color-success: #15803d;
+  --color-success-soft: #dcf5e6;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fdf0d0;
+  --color-danger: #c01f1f;
+  --color-danger-soft: #fde4e4;
+  --color-info: #0b63b0;
+  --color-info-soft: #dff0fe;
+
+  /* Chart series, in order */
+  --chart-1: #6d68f0;
+  --chart-2: #1494f5;
+  --chart-3: #03b8c0;
+  --chart-4: #66bb6a;
+  --chart-5: #d4a646;
+  --chart-6: #e07a1f;
+
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-heading: 'DM Sans Variable', var(--font-body);
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --shadow-card: 0 1px 2px rgb(16 16 24 / 4%);
+  --shadow-drawer: 0 8px 32px rgb(16 16 24 / 18%);
+
+  --sidebar-width: 256px;
+  --navbar-height: 56px;
+}

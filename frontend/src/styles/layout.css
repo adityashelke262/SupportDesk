@@ -1,0 +1,145 @@
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.layout__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.layout__content {
+  max-width: 1440px;
+  padding: 28px 24px;
+}
+
+.layout__backdrop {
+  display: none;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: var(--sidebar-width);
+  height: 100vh;
+  padding: 16px 8px;
+  background: var(--color-sidebar);
+  border-right: 1px solid var(--color-border);
+}
+
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 28px;
+}
+
+.sidebar__logo {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.sidebar__name {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sidebar__tagline,
+.sidebar__heading {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.sidebar__heading {
+  padding: 0 8px 8px;
+}
+
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.sidebar__link:hover {
+  background: var(--color-primary-soft);
+}
+
+.sidebar__link.active {
+  background: var(--color-primary-active);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.layout--collapsed .sidebar {
+  display: none;
+}
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--navbar-height);
+  padding: 0 16px;
+  background: var(--color-page);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.navbar__title {
+  padding-left: 12px;
+  border-left: 1px solid var(--color-border);
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+}
+
+.icon-button:hover {
+  background: var(--color-primary-soft);
+}
+
+/* On small screens the sidebar becomes a drawer, and "collapsed" means open. */
+@media (max-width: 860px) {
+  .sidebar {
+    position: fixed;
+    z-index: 30;
+    display: none;
+    box-shadow: var(--shadow-drawer);
+  }
+
+  .layout--collapsed .sidebar {
+    display: flex;
+  }
+
+  .layout--collapsed .layout__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: block;
+    border: 0;
+    background: rgb(16 16 24 / 40%);
+  }
+
+  .layout__content {
+    padding: 20px 16px;
+  }
+}
