@@ -7,7 +7,11 @@ const envSchema = z.object({
   MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//, 'must be a MongoDB connection string'),
   JWT_SECRET: z.string().min(32, 'must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().min(1).default('1d'),
-  CLIENT_URL: z.url().default('http://localhost:5173'),
+  // Keep only the origin, so a trailing slash cannot break the CORS and CSRF checks.
+  CLIENT_URL: z
+    .url()
+    .default('http://localhost:5173')
+    .transform((url) => new URL(url).origin),
 });
 
 const result = envSchema.safeParse(process.env);

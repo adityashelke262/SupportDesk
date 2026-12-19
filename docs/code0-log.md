@@ -7,6 +7,9 @@ screenshot each time. Nothing here is filled in for you, because it must describ
 project." Compare the answer with "Follow one request" in [phase-2-setup.md](phase-2-setup.md) and
 with the code itself.
 
+**Suggestion for Phase 3:** ask Code0, "Can any role see or change a ticket it should not? Check
+ticketPolicy.js and ticketService.js." Test whatever it claims with curl or a new test before accepting it.
+
 ## Activity 1
 
 - **Date and phase:**

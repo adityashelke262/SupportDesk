@@ -1,3 +1,4 @@
+import bcrypt from 'bcrypt';
 import mongoose from 'mongoose';
 import { Comment, Ticket, User } from '../src/models/index.js';
 import { clearTestDatabase, startTestDatabase, stopTestDatabase } from './testDatabase.js';
@@ -19,8 +20,8 @@ describe('User', () => {
     const { _id } = await User.create(validUser);
     const user = await User.findById(_id).select('+password');
     expect(user.password).not.toBe(validUser.password);
-    expect(await user.comparePassword(validUser.password)).toBe(true);
-    expect(await user.comparePassword('wrong')).toBe(false);
+    expect(await bcrypt.compare(validUser.password, user.password)).toBe(true);
+    expect(await bcrypt.compare('wrong', user.password)).toBe(false);
   });
 
   test('does not rehash when another field changes', async () => {

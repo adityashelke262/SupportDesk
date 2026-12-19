@@ -2,8 +2,8 @@
 
 A customer support ticket management application built with MongoDB, Express, React and Node.js.
 
-**Status:** Phase 2 of 6 is complete: project setup, database models, seed data and the interface shell.
-Login and the ticket screens are not built yet.
+**Status:** Phase 3 of 6 is complete. The REST API is finished, with login, tickets, comments, assignment,
+user management and dashboard statistics. The website screens for these come next.
 
 ## Structure
 
@@ -30,6 +30,10 @@ cd frontend
 npm install
 npm run dev
 ```
+
+## API
+
+The endpoint table, roles and examples are in [docs/phase-3-backend.md](docs/phase-3-backend.md).
 
 ## Checks
 

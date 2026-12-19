@@ -13,6 +13,7 @@
     "start": "node src/server.js",
     "seed": "node scripts/seed.js",
     "seed:reset": "node scripts/seed.js --reset",
+    "create-staff": "node scripts/create-staff.js",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "lint": "eslint ."
   },

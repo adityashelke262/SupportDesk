@@ -1,6 +1,6 @@
 # Phase 1: Planning
 
-This phase produced decisions, not code. Rules marked "Phase 3" below are designed but not built yet.
+This phase produced decisions, not code. The rules marked "Phase 3" were built in that phase.
 
 ## The problem
 

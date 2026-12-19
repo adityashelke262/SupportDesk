@@ -2,7 +2,7 @@ import bcrypt from 'bcrypt';
 import mongoose from 'mongoose';
 import { ROLES } from '../utils/constants.js';
 
-const SALT_ROUNDS = 12;
+export const SALT_ROUNDS = 12;
 
 const userSchema = new mongoose.Schema(
   {
@@ -32,9 +32,5 @@ userSchema.pre('save', async function hashPassword() {
   if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, SALT_ROUNDS);
 });
-
-userSchema.methods.comparePassword = function comparePassword(candidate) {
-  return bcrypt.compare(candidate, this.password);
-};
 
 export const User = mongoose.model('User', userSchema);
