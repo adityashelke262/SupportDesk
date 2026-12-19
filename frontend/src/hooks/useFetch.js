@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 
 // Runs an async function and tracks its loading, error and data states.
 // It runs again whenever the function changes, so wrap functions with inputs in useCallback.
-export function useFetch(fetcher) {
+// keepPrevious leaves the old data visible while new data loads, which stops lists flickering.
+export function useFetch(fetcher, { keepPrevious = false } = {}) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState(null);
 
@@ -36,7 +37,7 @@ export function useFetch(fetcher) {
   }, []);
 
   return {
-    data: isLoading ? null : result.data,
+    data: isLoading && !keepPrevious ? null : (result?.data ?? null),
     error: isLoading ? null : result.error,
     isLoading,
     refetch,

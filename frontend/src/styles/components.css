@@ -34,6 +34,13 @@
   gap: 16px;
 }
 
+/* Eight cards fit better as two rows of four than as six and two. */
+@media (min-width: 1100px) {
+  .card-grid:has(> :nth-child(8)) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
 .stat-card {
   padding: 18px;
   background: var(--color-surface);
@@ -293,4 +300,21 @@ a.button--primary:hover {
   gap: 8px;
   margin-top: 16px;
   color: var(--color-text-muted);
+}
+
+.async-content {
+  transition: opacity 0.15s;
+}
+
+.async-content[aria-busy='true'] {
+  opacity: 0.55;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

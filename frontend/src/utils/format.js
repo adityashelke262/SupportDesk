@@ -1,4 +1,6 @@
 const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+// The API counts days in UTC, so they must be shown in UTC too.
+const utcDay = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const relative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
 
 const UNITS = [
@@ -9,6 +11,11 @@ const UNITS = [
 
 export function formatDateTime(value) {
   return dateTime.format(new Date(value));
+}
+
+// Expects a plain date such as 2026-12-19.
+export function formatDay(date) {
+  return utcDay.format(new Date(date));
 }
 
 export function formatTimeAgo(value, now = Date.now()) {

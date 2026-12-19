@@ -49,11 +49,31 @@ describe('dashboard', () => {
     expect(data.users).toEqual({ customers: 2, agents: 2 });
     expect(data.byStatus).toContainEqual({ value: 'Closed', count: 0 });
     expect(data.byPriority).toContainEqual({ value: 'High', count: 1 });
+    expect(data.byCategory).toContainEqual({ value: 'Billing', count: 3 });
     expect(data.agentWorkload).toMatchObject([
       { name: 'Priya', total: 2, open: 1, inProgress: 0, resolved: 1, closed: 0 },
       { name: 'Zane', total: 0 },
     ]);
   });
+});
+
+test('ticket volume covers 14 days and leaves out older tickets', async () => {
+  const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  const old = { ...ticketDetails, title: 'Backdated', createdBy: customer.id };
+  await Ticket.insertMany(
+    [
+      { ...old, createdAt: daysAgo(3) },
+      { ...old, createdAt: daysAgo(30) },
+    ],
+    { timestamps: false },
+  );
+  const { volume } = await stats(admin);
+  await Ticket.deleteMany({ title: 'Backdated' });
+
+  expect(volume).toHaveLength(14);
+  expect(volume.at(-1)).toEqual({ date: daysAgo(0).toISOString().slice(0, 10), count: 3 });
+  expect(volume.at(-4).count).toBe(1);
+  expect(volume.reduce((sum, day) => sum + day.count, 0)).toBe(4);
 });
 
 describe('user management', () => {

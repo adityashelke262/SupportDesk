@@ -14,7 +14,8 @@ All three roles can do their work in the browser, using the real API.
 | `/unassigned` | No | Read unassigned tickets | No |
 | `/users` | No | No | Activate and deactivate accounts |
 
-Charts, search and filters come in Phase 5.
+> **Changed in Phase 5:** charts, search and filters were added, and `usePageParam` was replaced by
+> `useListParams`. See [Phase 5](phase-5-dashboards-and-filters.md).
 
 ## How the code is organised
 

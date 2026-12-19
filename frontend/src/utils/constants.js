@@ -10,6 +10,8 @@ export const STATUS = {
   CLOSED: 'Closed',
 };
 
+export const STATUSES = Object.values(STATUS);
+
 export const PRIORITIES = ['Low', 'Medium', 'High', 'Critical'];
 
 export const CATEGORIES = [

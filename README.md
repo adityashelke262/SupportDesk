@@ -2,8 +2,8 @@
 
 A customer support ticket management application built with MongoDB, Express, React and Node.js.
 
-**Status:** Phase 4 of 6 is complete. Customers, agents and administrators can do all their work in the website.
-Dashboard charts, search and filters come next.
+**Status:** Phase 5 of 6 is complete. All features are built, including dashboard charts, search and filters.
+Final integration testing, a security review and the full README come next.
 
 ## Structure
 

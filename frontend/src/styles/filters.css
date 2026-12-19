@@ -1,0 +1,40 @@
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filter-bar select {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+}
+
+.search-box {
+  display: flex;
+  flex: 1 1 260px;
+  gap: 8px;
+  max-width: 360px;
+}
+
+.search-box .button {
+  display: grid;
+  place-items: center;
+}
+
+@media (max-width: 720px) {
+  .filter-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-bar select {
+    width: 100%;
+  }
+
+  .search-box {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+}

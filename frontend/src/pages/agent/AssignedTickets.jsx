@@ -7,7 +7,7 @@ export default function AssignedTickets() {
   return (
     <>
       <PageHeader title="Assigned tickets" subtitle="Tickets you are responsible for" />
-      <TicketListView params={PARAMS} emptyMessage="No tickets are assigned to you." />
+      <TicketListView fixedParams={PARAMS} emptyMessage="No tickets are assigned to you." />
     </>
   );
 }

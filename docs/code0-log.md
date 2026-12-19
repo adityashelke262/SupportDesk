@@ -13,6 +13,9 @@ ticketPolicy.js and ticketService.js." Test whatever it claims with curl or a ne
 **Suggestion for Phase 4:** pick one small component, such as `Pagination.jsx`, and ask Code0 to improve it or
 explain it line by line. Keep only the changes you understand, then run `npm test` in `frontend/`.
 
+**Suggestion for Phase 5:** ask Code0 which cases the tests in `frontend/src/tests/lists.test.jsx` miss. Write one
+of the tests it suggests yourself, and check that it fails when you break the code on purpose.
+
 ## Activity 1
 
 - **Date and phase:**

@@ -47,6 +47,18 @@ async function saveChanges(ticket, fields, activity) {
   return updated;
 }
 
+// Matches the title, the description or the short reference shown in the interface (#0F09A1).
+function matchesSearch(search) {
+  const text = containsText(search);
+  const matches = [{ title: text }, { description: text }];
+  const reference = /^#?([a-f\d]{6})$/i.exec(search)?.[1].toLowerCase();
+  if (reference) {
+    const id = { $toString: '$_id' };
+    matches.push({ $expr: { $regexMatch: { input: id, regex: `${reference}$` } } });
+  }
+  return { $or: matches };
+}
+
 export function listTickets(user, query) {
   const { search, status, priority, category, assignedTo, sort, page, limit } = query;
   // $and keeps the visibility rule separate, so a filter can narrow it but never replace it.
@@ -58,10 +70,7 @@ export function listTickets(user, query) {
   if (assignedTo === 'me') conditions.push({ assignedTo: user._id });
   else if (assignedTo === 'unassigned') conditions.push({ assignedTo: null });
   else if (assignedTo) conditions.push({ assignedTo });
-  if (search) {
-    const text = containsText(search);
-    conditions.push({ $or: [{ title: text }, { description: text }] });
-  }
+  if (search) conditions.push(matchesSearch(search));
 
   const tickets = Ticket.find({ $and: conditions })
     .select('-description -activityHistory')

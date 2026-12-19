@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import Panel from '../common/Panel.jsx';
 
 export default function AgentWorkload({ agents }) {
@@ -21,7 +22,9 @@ export default function AgentWorkload({ agents }) {
               {agents.map((agent) => (
                 <tr key={agent._id}>
                   <td data-label="Agent">
-                    {agent.name}
+                    <Link to={`/tickets?assignedTo=${agent._id}`} className="table__link">
+                      {agent.name}
+                    </Link>
                     {!agent.isActive && <span className="table__note">Inactive</span>}
                   </td>
                   <td data-label="Open">{agent.open}</td>

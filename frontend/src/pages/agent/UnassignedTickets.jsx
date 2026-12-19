@@ -10,7 +10,7 @@ export default function UnassignedTickets() {
         title="Unassigned tickets"
         subtitle="Waiting for an administrator to assign them. You can read but not change them."
       />
-      <TicketListView params={PARAMS} emptyMessage="Every ticket has an agent." />
+      <TicketListView fixedParams={PARAMS} emptyMessage="Every ticket has an agent." />
     </>
   );
 }

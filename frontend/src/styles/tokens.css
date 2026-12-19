@@ -24,13 +24,8 @@
   --color-neutral-soft: #f0f0f4;
   --color-control-border: #8a8a99;
 
-  /* Chart series, in order */
-  --chart-1: #6d68f0;
-  --chart-2: #1494f5;
-  --chart-3: #03b8c0;
-  --chart-4: #66bb6a;
-  --chart-5: #d4a646;
-  --chart-6: #e07a1f;
+  /* Charts use one hue, because every bar is already labelled */
+  --color-chart: #6d68f0;
 
   --font-body: 'Inter Variable', system-ui, sans-serif;
   --font-heading: 'DM Sans Variable', var(--font-body);

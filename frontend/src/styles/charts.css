@@ -1,0 +1,120 @@
+.bar-list,
+.columns {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  border-radius: var(--radius-sm);
+}
+
+.bar-row:hover {
+  background: var(--color-primary-soft);
+}
+
+/* The space on the right keeps the count beside the longest bar. */
+.bar-row__track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 36px;
+}
+
+.bar-row__bar {
+  flex-shrink: 0;
+  height: 16px;
+  border-radius: 0 4px 4px 0;
+  background: var(--color-chart);
+}
+
+.bar-row__count {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.columns {
+  display: flex;
+  margin-top: 12px;
+}
+
+.column {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.column__plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 140px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.column__bar {
+  width: 70%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-chart);
+}
+
+.column:hover .column__bar {
+  background: var(--color-primary);
+}
+
+.column__count {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.column__day,
+.columns__range {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.columns__range {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.column__tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: 5;
+  display: none;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  color: #fff;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.column:hover .column__tooltip {
+  display: block;
+}
+
+/* The outer columns open inwards, so the tooltip never leaves the panel. */
+.column:nth-child(-n + 3) .column__tooltip {
+  left: 0;
+  transform: none;
+}
+
+.column:nth-last-child(-n + 3) .column__tooltip {
+  right: 0;
+  left: auto;
+  transform: none;
+}

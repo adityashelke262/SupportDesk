@@ -112,6 +112,13 @@ describe('listing', () => {
     expect((await list(query)).meta.total).toBe(expected);
   });
 
+  test('finds a ticket by its short reference', async () => {
+    const [ticket] = (await list('search=Printer')).data;
+    const reference = ticket._id.slice(-6).toUpperCase();
+    const { data } = await list(`search=${encodeURIComponent(`#${reference}`)}`);
+    expect(data.map(({ _id }) => _id)).toEqual([ticket._id]);
+  });
+
   test('invalid options are rejected', async () => {
     await admin.api.get('/api/tickets?limit=5000').expect(400);
     await admin.api.get('/api/tickets?status=Pending').expect(400);
