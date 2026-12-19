@@ -10,4 +10,11 @@ export const pagination = {
   limit: z.coerce.number().int().min(1).max(100).default(10),
 };
 
-export const searchTerm = z.string().trim().min(1).max(100).optional();
+export const searchTerm = z
+  .string()
+  .trim()
+  .min(1)
+  .max(100)
+  // MongoDB cannot search for a null character.
+  .refine((value) => !value.includes('\0'), 'Contains an invalid character')
+  .optional();

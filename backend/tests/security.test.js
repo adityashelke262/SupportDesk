@@ -17,6 +17,23 @@ test('private responses are never cached', async () => {
   expect(res.headers['cache-control']).toBe('no-store');
 });
 
+test.each([
+  [
+    'an unknown character set',
+    (api) => api.post('/api/auth/login').set('Content-Type', 'application/json; charset=bogus').send('{}'),
+    415,
+  ],
+  [
+    'an unknown encoding',
+    (api) => api.post('/api/auth/login').set('Content-Encoding', 'bogus').send({}),
+    415,
+  ],
+])('%s is the client\'s error, not a server failure', async (_name, send, status) => {
+  const res = await send(request(app));
+  expect(res.status).toBe(status);
+  expect(res.body.error.code).toBe('BAD_REQUEST');
+});
+
 test('the limiter counts failures, not successes', async () => {
   const limited = express();
   limited.use(createLimiter({ limit: 2, skipSuccessfulRequests: true }));

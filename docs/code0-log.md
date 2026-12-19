@@ -16,6 +16,9 @@ explain it line by line. Keep only the changes you understand, then run `npm tes
 **Suggestion for Phase 5:** ask Code0 which cases the tests in `frontend/src/tests/lists.test.jsx` miss. Write one
 of the tests it suggests yourself, and check that it fails when you break the code on purpose.
 
+**Suggestion for Phase 6:** ask Code0 to find an input that makes the API return a 500 error. Compare its ideas with
+the bugs in [phase-6-hardening.md](phase-6-hardening.md), and try each one before you believe it.
+
 ## Activity 1
 
 - **Date and phase:**

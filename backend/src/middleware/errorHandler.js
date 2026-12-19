@@ -26,6 +26,10 @@ function describeError(err) {
   if (err.type === 'entity.too.large') {
     return { status: 413, code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' };
   }
+  // Express and its parsers mark other bad requests, such as a malformed address, with a 4xx status.
+  if (err.status >= 400 && err.status < 500) {
+    return { status: err.status, code: 'BAD_REQUEST', message: 'The request could not be understood' };
+  }
   return { status: 500, code: 'INTERNAL_ERROR', message: 'Something went wrong on our side' };
 }
 

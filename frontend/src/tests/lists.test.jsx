@@ -25,7 +25,7 @@ beforeEach(() => {
 
 describe('ticket filters', () => {
   test('come from the address, and invalid ones are ignored', async () => {
-    renderApp('/tickets?status=Open&priority=Urgent&page=abc&hack=1');
+    renderApp('/tickets?status=Open&priority=Urgent&page=abc&hack=1&__proto__=1&constructor=1');
     await screen.findByText(ticket.title);
     expect(lastQuery()).toEqual({ status: 'Open', page: 1 });
     expect(screen.getByLabelText('Status')).toHaveValue('Open');

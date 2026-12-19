@@ -9,6 +9,7 @@
 node_modules/
 dist/
 coverage/
+.vitest/
 
 # Logs, OS and editor files
 *.log

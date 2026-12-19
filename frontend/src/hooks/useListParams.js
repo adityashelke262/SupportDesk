@@ -13,7 +13,10 @@ export function useListParams(allowed) {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const filters = useMemo(() => {
-    const entries = [...searchParams].filter(([name, value]) => allowed[name]?.(value));
+    // hasOwn matters: every object also inherits names such as "constructor" and "__proto__".
+    const entries = [...searchParams].filter(
+      ([name, value]) => Object.hasOwn(allowed, name) && allowed[name](value),
+    );
     return Object.fromEntries(entries);
   }, [searchParams, allowed]);
 

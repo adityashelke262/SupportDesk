@@ -81,6 +81,7 @@ describe('visibility', () => {
   test('malformed ids give 400 and unknown ids give 404', async () => {
     await admin.api.get('/api/tickets/not-an-id').expect(400);
     await admin.api.get('/api/tickets/aaaaaaaaaaaaaaaaaaaaaaaa').expect(404);
+    await admin.api.get('/api/tickets/%E0%A4%A').expect(400);
   });
 });
 
@@ -122,6 +123,7 @@ describe('listing', () => {
   test('invalid options are rejected', async () => {
     await admin.api.get('/api/tickets?limit=5000').expect(400);
     await admin.api.get('/api/tickets?status=Pending').expect(400);
+    await admin.api.get('/api/tickets?search=a%00b').expect(400);
   });
 });
 
