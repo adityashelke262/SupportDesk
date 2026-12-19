@@ -16,7 +16,7 @@ import { useFetch } from '../../hooks/useFetch.js';
 import { usePeriod } from '../../hooks/usePeriod.js';
 import { getAnalytics, listActivity } from '../../services/insightService.js';
 import { listTickets } from '../../services/ticketService.js';
-import { growth, pointChange } from '../../utils/compare.js';
+import { growth } from '../../utils/compare.js';
 import { formatPercent } from '../../utils/format.js';
 import { ticketsLink, toChartItems } from '../../utils/links.js';
 import { toPeriodText } from '../../utils/period.js';
@@ -31,7 +31,7 @@ function KeyFigures({ data: { summary, previous, now }, days, period }) {
         icon={Ticket}
         label="Total tickets"
         value={summary.created}
-        note={<Change value={growth(summary.created, previous.created)} unit="%" days={days} />}
+        note={<Change value={growth(summary.created, previous.created)} days={days} />}
         to={ticketsLink({ created: toPeriodText(period) })}
       />
       <StatCard
@@ -55,14 +55,8 @@ function KeyFigures({ data: { summary, previous, now }, days, period }) {
         tone="success"
         label="Resolution rate"
         value={formatPercent(summary.resolutionRate)}
-        note={
-          <Change
-            value={pointChange(summary.resolutionRate, previous.resolutionRate)}
-            unit=" pts"
-            days={days}
-            isGoodWhenUp
-          />
-        }
+        // No comparison: older tickets had more time to be resolved, so it would always look bad.
+        note="Of the tickets opened in this period"
       />
     </section>
   );

@@ -12,31 +12,41 @@ SupportDesk turns each request into a ticket with an owner, a status, a conversa
 ## Features
 
 **Customers** register, create tickets, reply, edit a ticket while it is open, and reopen it within 7 days of
-being resolved. They only ever see their own tickets.
+being resolved. They only ever see their own tickets, and never the internal notes.
 
-**Support agents** see the tickets assigned to them, change status and priority, and reply. They can read
-unassigned tickets but not change them.
+**Support agents** work on the tickets assigned to them in a list or on a drag-and-drop board. They reply, write
+internal notes, change status and priority, see their next deadlines, and record tickets for customers. They can
+read unassigned tickets but not change them.
 
-**Administrators** see everything, assign agents, delete tickets, activate or deactivate accounts, and follow
-the workload on a dashboard.
+**Administrators** see everything, assign agents directly from a list, delete tickets, manage accounts, set the
+service level targets, and follow trends, deadlines and agent performance.
 
-Everyone gets search, filters, sorting, pagination, an activity history and a layout that works on phones.
+Everyone gets notifications, search, filters, sorting, an activity history, profile settings, a light and a dark
+theme, and a layout that works on phones.
 
 ## Screenshots
 
 These show the application running with its sample data.
 
-| Ticket details (agent) | Filtered ticket list (administrator) |
+| Ticket details (agent) | Board (administrator) |
 |---|---|
-| ![Ticket with conversation, actions and history](docs/screenshots/ticket-details.png) | ![Ticket list filtered by status](docs/screenshots/ticket-list.png) |
+| ![Ticket with conversation, internal note, actions and service level](docs/screenshots/ticket-details.png) | ![Tickets in four columns by status](docs/screenshots/board.png) |
+
+| Analytics | Dark theme |
+|---|---|
+| ![Key figures and charts](docs/screenshots/analytics.png) | ![Administrator dashboard in the dark theme](docs/screenshots/admin-dashboard-dark.png) |
+
+| Ticket list | Phone layout |
+|---|---|
+| ![Ticket list with filters and deadlines](docs/screenshots/ticket-list.png) | ![Dashboard on a phone](docs/screenshots/phone.png) |
 
 | Customer dashboard | User management |
 |---|---|
 | ![Customer statistics and recent tickets](docs/screenshots/customer-dashboard.png) | ![List of users with account actions](docs/screenshots/user-management.png) |
 
-| Login | Phone layout |
-|---|---|
-| ![Login page](docs/screenshots/login.png) | ![Ticket list on a phone](docs/screenshots/phone.png) |
+| Login |
+|---|
+| ![Login page](docs/screenshots/login.png) |
 
 ## Technology
 
@@ -89,11 +99,12 @@ npm run dev
 | Role | Email |
 |---|---|
 | Administrator | `admin@example.com` |
-| Agents | `agent1@example.com`, `agent2@example.com` |
-| Customers | `customer1@example.com`, `customer2@example.com` |
+| Agents | `agent1@example.com` to `agent3@example.com` |
+| Customers | `customer1@example.com` to `customer4@example.com` |
 
 The password for all of them is `Password123!`. They are for development only, and the seed script refuses to
-run in production. `npm run seed:reset` deletes all data and creates the samples again.
+run in production. `npm run seed:reset` **deletes all data** and creates the samples again. Their times are relative
+to that moment, so more sample tickets become overdue as days pass. Reset shortly before a demonstration.
 
 Create real staff accounts with a script, because public registration only creates customers:
 
@@ -130,7 +141,7 @@ backend/
     app.js          root file that brings everything together
     server.js       connects to the database and starts listening
     config/         environment and database
-    models/         User, Ticket, Comment
+    models/         User, Ticket, Comment, Notification, SlaPolicy
     routes/         addresses and who may use them
     middleware/     login, roles, validation, rate limits, errors
     controllers/    read the request, send the response
@@ -143,7 +154,7 @@ frontend/
     pages/          one component per screen, grouped by role
     components/     reusable parts
     hooks/          reusable state logic
-    context/        who is logged in
+    context/        who is logged in, theme, unread notifications
     services/       every API call
     utils/          validation, permissions, formatting
     tests/
@@ -155,8 +166,10 @@ docs/               how each phase was built, and why
 | Model | Main fields | Relationships |
 |---|---|---|
 | User | name, email, password hash, role, isActive | |
-| Ticket | title, description, category, priority, status, activityHistory | `createdBy` and `assignedTo` refer to users |
-| Comment | message, createdAt | `ticketId` refers to a ticket, `author` to a user |
+| Ticket | title, description, category, priority, status, deadlines, activityHistory | `createdBy` and `assignedTo` refer to users |
+| Comment | message, isInternal, createdAt | `ticketId` refers to a ticket, `author` to a user |
+| Notification | type, ticketTitle, readAt | `recipient` and `actor` refer to users, `ticketId` to a ticket |
+| SlaPolicy | priority, responseHours, resolutionHours | |
 
 ### Ticket lifecycle
 
@@ -170,6 +183,20 @@ docs/               how each phase was built, and why
 
 Every other change is refused.
 
+### Service levels
+
+Each priority has a target for the first reply and for the resolution. Administrators can change them.
+
+| Priority | First response | Resolution |
+|---|---|---|
+| Critical | 1 hour | 4 hours |
+| High | 4 hours | 24 hours |
+| Medium | 8 hours | 72 hours |
+| Low | 24 hours | 120 hours |
+
+The clock runs day and night. A new priority recalculates the deadlines, and reopening a ticket restarts the
+resolution time. Changing a target never moves the deadlines of existing tickets.
+
 ## API
 
 | Method | Route | Purpose | Role |
@@ -179,22 +206,34 @@ Every other change is refused.
 | POST | `/api/auth/login` | Log in | Public |
 | POST | `/api/auth/logout` | Log out | Public |
 | GET | `/api/auth/me` | Current user | Any logged-in user |
+| PATCH | `/api/auth/me` | Change the own name | Any logged-in user |
+| PATCH | `/api/auth/password` | Change the own password and end other sessions | Any logged-in user |
 | GET | `/api/tickets` | List, search and filter tickets | Any; limited to visible tickets |
-| POST | `/api/tickets` | Create a ticket | Customer |
+| POST | `/api/tickets` | Create a ticket; staff name the customer with `customerId` | Any logged-in user |
 | GET | `/api/tickets/:id` | One ticket with its history | Any; limited to visible tickets |
 | PATCH | `/api/tickets/:id` | Change details, priority or status | Depends on the field |
 | DELETE | `/api/tickets/:id` | Delete a ticket and its comments | Administrator |
 | PATCH | `/api/tickets/:id/assign` | Assign or unassign an agent | Administrator |
 | GET | `/api/tickets/:id/comments` | Read the conversation | Any; limited to visible tickets |
-| POST | `/api/tickets/:id/comments` | Reply | Owner, assigned agent, administrator |
+| POST | `/api/tickets/:id/comments` | Reply, or add a note with `isInternal` | Owner (replies only), assigned agent, administrator |
 | GET | `/api/dashboard/stats` | Statistics for the user's role | Any logged-in user |
+| GET | `/api/analytics` | Figures for a period | Administrator |
+| GET | `/api/activity` | Every change and reply | Administrator |
+| GET | `/api/notifications` | Own notifications | Any logged-in user |
+| GET | `/api/notifications/unread-count` | Number of unread ones | Any logged-in user |
+| PATCH | `/api/notifications/:id/read` | Mark one as read | Its recipient |
+| PATCH | `/api/notifications/read-all` | Mark all as read | Any logged-in user |
+| GET | `/api/sla-policies` | Read the service level targets | Administrator |
+| PATCH | `/api/sla-policies/:priority` | Change a target | Administrator |
+| GET | `/api/users/customers` | Find a customer for a new ticket | Agent, administrator |
 | GET | `/api/users` | List, search and filter users | Administrator |
 | GET | `/api/users/:id` | One user | Administrator |
 | PATCH | `/api/users/:id/status` | Activate or deactivate an account | Administrator |
 
 Responses are `{ "success": true, "data", "meta"? }` or
 `{ "success": false, "error": { "code", "message", "details"? } }`.
-Parameters and examples are in [docs/phase-3-backend.md](docs/phase-3-backend.md).
+Parameters and examples are in [docs/phase-3-backend.md](docs/phase-3-backend.md) and
+[docs/phase-7-enhancement.md](docs/phase-7-enhancement.md).
 
 ## Security
 
@@ -202,13 +241,15 @@ Parameters and examples are in [docs/phase-3-backend.md](docs/phase-3-backend.md
 - Login uses a signed token in an HttpOnly cookie, which page scripts can't read.
 - The server loads the user's role from the database on every request and never trusts the browser.
 - Other customers' tickets answer with 404, so their existence isn't revealed.
+- Internal notes are removed in the database query, so no customer response contains them or their number.
+- Changing a password ends every other session.
 - All input is validated. Login and registration are rate limited, and writes from other websites are refused.
 
 ## Testing
 
 ```bash
-cd backend && npm test     # 88 tests, using a temporary in-memory database
-cd frontend && npm test    # 44 tests
+cd backend && npm test     # 115 tests, using a temporary in-memory database
+cd frontend && npm test    # 66 tests
 ```
 
 The first backend run downloads a MongoDB binary. Manual checks for each role are in
@@ -216,12 +257,16 @@ The first backend run downloads a MongoDB binary. Manual checks for each role ar
 
 ## Known limitations
 
-- Pages don't update by themselves when someone else makes a change.
+- Pages don't update by themselves when someone else makes a change. Only the number of unread notifications is
+  refreshed, once a minute.
+- Approaching deadlines are shown as countdowns, but nobody is notified about them.
+- Service levels don't know about office hours, weekends or holidays.
+- There are no file attachments, knowledge base articles or satisfaction ratings.
 - There is no password reset or email verification, because the app doesn't send email.
 - Logging out removes the cookie, but a stolen copy of the token works until it expires.
 - Rate limits are kept in memory, so they reset on restart and aren't shared between servers.
 - Search matches any part of the text, which would need a search index for very large collections.
-- The "Tickets created" chart counts days in UTC.
+- Charts and date filters count days in UTC.
 - The project hasn't been deployed. Hosting needs HTTPS, with the website and `/api` on the same domain. Behind a
   reverse proxy, Express's `trust proxy` setting must be configured for rate limits to work per visitor.
 

@@ -97,7 +97,6 @@ describe('admin', () => {
     const slice = await screen.findByRole('link', { name: 'In Progress: 4' });
     expect(slice.getAttribute('href')).toMatch(/^\/tickets\?status=In\+Progress&created=/);
     expect(screen.getByText('+50%')).toBeInTheDocument();
-    expect(screen.getByText('-10 pts')).toHaveClass('change--bad');
     expect(screen.getByRole('link', { name: /^Overdue\s*2/ })).toHaveAttribute(
       'href',
       '/tickets?queue=overdue',

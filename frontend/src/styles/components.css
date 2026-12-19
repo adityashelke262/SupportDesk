@@ -134,14 +134,6 @@
   vertical-align: bottom;
 }
 
-.change--good {
-  color: var(--color-success);
-}
-
-.change--bad {
-  color: var(--color-danger);
-}
-
 .hero {
   display: flex;
   flex-wrap: wrap;

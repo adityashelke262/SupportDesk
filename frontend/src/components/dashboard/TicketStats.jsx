@@ -1,7 +1,8 @@
 import { Archive, CircleCheck, CircleDot, Clock, Ticket } from 'lucide-react';
 import StatCard from './StatCard.jsx';
 
-// The counts of customers and agents. Extra cards can be passed as children.
+// The counts of customers and agents. Agents pass two more cards as children,
+// which replace the closed tickets they can no longer work on.
 export default function TicketStats({ counts, totalLabel = 'Total tickets', children }) {
   const link = (status) => `/tickets?${new URLSearchParams({ status })}`;
   return (
@@ -23,13 +24,15 @@ export default function TicketStats({ counts, totalLabel = 'Total tickets', chil
         tone="success"
         to={link('Resolved')}
       />
-      <StatCard
-        icon={Archive}
-        label="Closed"
-        value={counts.closed}
-        tone="neutral"
-        to={link('Closed')}
-      />
+      {!children && (
+        <StatCard
+          icon={Archive}
+          label="Closed"
+          value={counts.closed}
+          tone="neutral"
+          to={link('Closed')}
+        />
+      )}
     </section>
   );
 }

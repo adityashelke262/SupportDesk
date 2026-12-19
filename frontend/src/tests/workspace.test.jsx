@@ -4,7 +4,7 @@ import * as authService from '../services/authService.js';
 import * as notificationService from '../services/notificationService.js';
 import * as slaService from '../services/slaService.js';
 import { getTicket, listComments, listTickets, updateTicket } from '../services/ticketService.js';
-import { growth, pointChange } from '../utils/compare.js';
+import { growth } from '../utils/compare.js';
 import { formatDuration } from '../utils/format.js';
 import { parsePeriod } from '../utils/period.js';
 import { describeTicketDeadline } from '../utils/sla.js';
@@ -180,12 +180,7 @@ describe('helpers', () => {
   test('format durations and compare periods', () => {
     expect(formatDuration(20_000)).toBe('1m');
     expect(formatDuration(48 * 3_600_000)).toBe('2d');
-    expect([growth(12, 8), growth(5, 0), pointChange(60, 70), pointChange(60, null)]).toEqual([
-      50,
-      null,
-      -10,
-      null,
-    ]);
+    expect([growth(12, 8), growth(6, 8), growth(5, 0)]).toEqual([50, -25, null]);
   });
 
   test('refuse impossible periods', () => {

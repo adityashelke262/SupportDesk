@@ -19,6 +19,10 @@ of the tests it suggests yourself, and check that it fails when you break the co
 **Suggestion for Phase 6:** ask Code0 to find an input that makes the API return a 500 error. Compare its ideas with
 the bugs in [phase-6-hardening.md](phase-6-hardening.md), and try each one before you believe it.
 
+**Suggestion for Phase 7:** ask Code0, "Can a customer find out that an internal note exists?" Follow its answer
+through `commentService.js`, then compare it with "Why hiding a note is harder than it looks" in
+[phase-7-enhancement.md](phase-7-enhancement.md).
+
 ## Activity 1
 
 - **Date and phase:**
