@@ -1,3 +1,5 @@
+import request from 'supertest';
+import app from '../src/app.js';
 import { Comment, Ticket, User } from '../src/models/index.js';
 import { loginAs, ticketDetails } from './helpers.js';
 import { startTestDatabase, stopTestDatabase } from './testDatabase.js';
@@ -327,5 +329,40 @@ describe('comments', () => {
     await customer.api.post(`${url}/comments`).send({ message: 'Bump' }).expect(201);
     const res = await customer.api.get('/api/tickets?sort=updated');
     expect(res.body.data[0].title).toBe('Older ticket');
+  });
+});
+
+describe('security', () => {
+  let url;
+
+  beforeEach(async () => {
+    // Creates an assigned ticket belonging to customer, visible to agent.
+    const ticket = await Ticket.create({
+      ...ticketDetails,
+      createdBy: customer.id,
+      assignedTo: agent.id,
+    });
+    url = `/api/tickets/${ticket._id}`;
+  });
+
+  test('unauthenticated GET on ticket comments returns 401', async () => {
+    await request(app).get(`${url}/comments`).expect(401);
+  });
+
+  test('unauthenticated POST on ticket comments returns 401', async () => {
+    await request(app)
+      .post(`${url}/comments`)
+      .send({ message: 'Hello' })
+      .expect(401);
+  });
+
+  test('an agent cannot patch a ticket assigned to another agent', async () => {
+    await otherAgent.api.patch(url).send({ status: 'In Progress' }).expect(404);
+  });
+
+  test('an inactive agent cannot use a previously issued cookie on ticket routes', async () => {
+    await User.updateOne({ _id: agent.id }, { isActive: false });
+    await agent.api.get(url).expect(401);
+    await agent.api.patch(url).send({ status: 'In Progress' }).expect(401);
   });
 });
