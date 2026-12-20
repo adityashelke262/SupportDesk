@@ -192,37 +192,79 @@ There is also a [manual checklist](docs/manual-testing.md).
 
 ## Code0 in use
 
-## Engineering Decisions & Security Testing
+## AI Development Experience – Code0
 
-During development, I focused on making ticket operations secure, consistent, and reliable.
+I used the Code0 VS Code extension during the development of SupportDesk to understand the existing codebase, investigate relationships between frontend and backend modules, review ticket-management logic, identify missing security test coverage, and assist with debugging.
 
-### Key engineering decisions
+I treated Code0 as a development assistant rather than relying blindly on generated suggestions. I independently inspected the relevant source files, compared its explanations against the actual implementation, and reviewed proposed changes before accepting them.
 
-- **Role-based access control:** Separate permissions for customers, agents, and administrators.
-- **Centralized ticket policies:** Ticket visibility and action permissions are enforced through shared backend policy functions.
-- **Optimistic concurrency control:** Ticket updates check the previously read state to prevent conflicting updates from silently overwriting one another.
-- **Secure authentication:** JWT-based authentication using HttpOnly cookies, bcrypt password hashing, and database-backed user roles.
-- **SLA management:** Priority-based response and resolution deadlines that are recalculated when relevant ticket properties change.
-- **Internal notes:** Staff-only comments are filtered at the backend so customers cannot access them.
-- **Activity tracking:** Important ticket operations are recorded in the ticket activity history.
+### Code0 Development Activities
 
-### Security validation
+#### Activity 1: Understanding the Project Architecture
 
-I reviewed the main access-control scenarios, including:
+**Objective:** Understand how the frontend, backend, API routes, controllers, services and database interact.
 
-- Preventing customers from accessing other customers' tickets.
-- Preventing customers from modifying restricted ticket properties.
-- Preventing agents from modifying tickets assigned to other agents.
-- Restricting ticket assignment and deletion to administrators.
-- Preventing inactive accounts from accessing authenticated routes.
-- Ensuring registration cannot be used to create administrator accounts.
-- Ensuring customers cannot retrieve internal staff notes.
+**Task given to Code0:** Investigate the SupportDesk repository structure and trace the flow of a request from the React frontend through the Express backend to MongoDB.
 
-Automated API tests cover the relevant authentication, authorization, and ticket-management behavior. Additional tests were added for identified coverage gaps.
+**How Code0 helped:** Helped identify the important modules and explain how requests move through the application's layers.
 
-The project also includes a manual testing checklist for validating workflows across all three roles.
-[Code0 activity log](docs/code0-log.md).
+**Independent verification:** Inspected the actual route, controller, service, model and frontend API service files.
 
+**Outcome:** Developed a clearer understanding of the application's architecture and request lifecycle.
+
+#### Activity 2: Ticket Management and Permission Investigation
+
+**Objective:** Understand how ticket ownership, visibility and role-based permissions are enforced.
+
+**Task given to Code0:** Review ticket controllers, services, routes, validation logic and ticket policy functions. Investigate who can create, view, update, assign and delete tickets.
+
+**How Code0 helped:** Identified the main permission checks, ticket ownership rules and relevant edge cases.
+
+**Independent verification:** Compared the findings with the actual implementation of `ticketService.js`, `ticketPolicy.js`, ticket routes and existing tests.
+
+**Outcome:** Documented how customer, agent and administrator permissions are enforced.
+
+#### Activity 3: Security Test Planning
+
+**Objective:** Identify missing test coverage for important access-control scenarios.
+
+**Task given to Code0:** Investigate scenarios such as customers accessing other customers' tickets, agents modifying tickets assigned to other agents, unauthorized comment access, internal note visibility and inactive user sessions.
+
+**How Code0 helped:** Compared the scenarios against existing tests and identified additional test cases worth implementing.
+
+**Independent verification:** Checked the existing backend test files and compared their coverage with the proposed scenarios.
+
+**Outcome:** Prepared a prioritized security test plan for the ticket-management module.
+
+#### Activity 4: Test Implementation Assistance
+
+**Objective:** Improve automated security test coverage.
+
+**Task given to Code0:** Assist with implementing the identified missing security tests while preserving existing testing conventions and avoiding unrelated production-code changes.
+
+**How Code0 helped:** Assisted with reviewing the test structure and identifying suitable test locations and implementation approaches.
+
+**Independent verification:** Review the actual changed test files and execute the relevant backend tests. Record the actual test results before claiming successful implementation.
+
+**Outcome:** [Fill in the actual tests implemented, files changed and test execution results.]
+
+#### Activity 5: Debugging and Code Investigation
+
+**Objective:** Investigate an undeclared variable issue involving `url`.
+
+**Task given to Code0:** Investigate the variable reference and attempt to locate the appropriate code change.
+
+**How Code0 helped:** Attempted to identify where the variable should be declared and propose an edit.
+
+**Independent verification:** Reviewed the suggested edit and checked whether the expected code location matched the actual source.
+
+**Outcome:** The attempted edit did not find a matching location, so the change was not treated as a verified fix.
+
+### Reflection
+
+Code0 was useful for navigating an unfamiliar codebase, understanding relationships between modules, identifying potential edge cases and planning tests.
+
+I learned that AI-generated explanations and code suggestions must be checked against the actual source code and test results. Independent verification was an important part of the development process.
 | Tracing a request through the layers | Planning the security tests |
 |---|---|
 | ![Code0 tracing whether one customer can read another's ticket](docs/screenshots/code0-investigation.png) | ![Code0's prioritised security test plan](docs/screenshots/code0-test-plan.png) |
