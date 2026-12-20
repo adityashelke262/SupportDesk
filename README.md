@@ -112,6 +112,10 @@ A request goes through these steps:
 route -> login check -> role check -> input validation -> controller -> service -> model
 ```
 
+
+<img width="422" height="1762" alt="image" src="https://github.com/user-attachments/assets/9f8a6623-7360-4080-9cb9-cd130713b701" />
+
+
 The business rules live in `services/`. Everything about who may do what to a ticket is in
 `services/ticketPolicy.js`, so there is one place to look. The frontend hides buttons using the same rules, but the
 server always checks again.
