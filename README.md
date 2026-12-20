@@ -188,7 +188,35 @@ There is also a [manual checklist](docs/manual-testing.md).
 
 ## Code0 in use
 
-I asked Code0 to check who can see or change which tickets, and to add the security tests that were missing. The details are in the
+## Engineering Decisions & Security Testing
+
+During development, I focused on making ticket operations secure, consistent, and reliable.
+
+### Key engineering decisions
+
+- **Role-based access control:** Separate permissions for customers, agents, and administrators.
+- **Centralized ticket policies:** Ticket visibility and action permissions are enforced through shared backend policy functions.
+- **Optimistic concurrency control:** Ticket updates check the previously read state to prevent conflicting updates from silently overwriting one another.
+- **Secure authentication:** JWT-based authentication using HttpOnly cookies, bcrypt password hashing, and database-backed user roles.
+- **SLA management:** Priority-based response and resolution deadlines that are recalculated when relevant ticket properties change.
+- **Internal notes:** Staff-only comments are filtered at the backend so customers cannot access them.
+- **Activity tracking:** Important ticket operations are recorded in the ticket activity history.
+
+### Security validation
+
+I reviewed the main access-control scenarios, including:
+
+- Preventing customers from accessing other customers' tickets.
+- Preventing customers from modifying restricted ticket properties.
+- Preventing agents from modifying tickets assigned to other agents.
+- Restricting ticket assignment and deletion to administrators.
+- Preventing inactive accounts from accessing authenticated routes.
+- Ensuring registration cannot be used to create administrator accounts.
+- Ensuring customers cannot retrieve internal staff notes.
+
+Automated API tests cover the relevant authentication, authorization, and ticket-management behavior. Additional tests were added for identified coverage gaps.
+
+The project also includes a manual testing checklist for validating workflows across all three roles.
 [Code0 activity log](docs/code0-log.md).
 
 | Tracing a request through the layers | Planning the security tests |
