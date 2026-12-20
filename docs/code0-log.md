@@ -34,7 +34,8 @@ through `commentService.js` and check it yourself.
 - **What I verified myself, and how:** I ran the ticket tests: 48 passed and 4 failed. After declaring the missing
   variable, the whole backend suite passed (119 of 119).
 - **Anything wrong or missing in its answer:** The four new tests used `url` without declaring it, so all of them
-  failed with `ReferenceError`. Code0's edit to fix this showed "no match to replace". Declaring `let url;` fixed it.
+  failed with `ReferenceError`. Code0's edit to fix this showed "no match to replace". Declaring `let url;` in the
+  `security` block fixed it.
 - **Final outcome:** Four security tests kept and passing.
 - **Screenshots:** [investigation](screenshots/code0-investigation.png), [test plan](screenshots/code0-test-plan.png),
   [coverage](screenshots/code0-coverage.png), [approval](screenshots/code0-approval.png),

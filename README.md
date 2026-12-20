@@ -186,13 +186,10 @@ There is also a [manual checklist](docs/manual-testing.md).
 - A copied login token keeps working after logout until it expires.
 - Rate limits are stored in memory, and the app has not been deployed.
 
-## Code0 log
+## Code0 in use
 
-There is a separate [Code0 activity log](docs/code0-log.md).
-
-### Code0 in use
-
-I asked Code0 to check who can see or change which tickets, and to add the security tests that were missing.
+I asked Code0 to check who can see or change which tickets, and to add the security tests that were missing. The details are in the
+[Code0 activity log](docs/code0-log.md).
 
 | Tracing a request through the layers | Planning the security tests |
 |---|---|
